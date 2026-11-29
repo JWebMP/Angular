@@ -145,9 +145,10 @@ public class TypeScriptCodeGeneratorTest {
         System.out.println("[DEBUG_LOG] " + typeScript);
         Assertions.assertNotNull(typeScript);
         Assertions.assertTrue(typeScript.length() > 0);
-        
+
         // Verify it contains expected content
-        Assertions.assertTrue(typeScript.toString().contains("import {bootstrapApplication} from '@angular/platform-browser'"));
+        Assertions.assertTrue(
+                typeScript.toString().contains("import {bootstrapApplication} from '@angular/platform-browser'"));
         Assertions.assertTrue(typeScript.toString().contains("bootstrapApplication("));
     }
 
@@ -169,13 +170,13 @@ public class TypeScriptCodeGeneratorTest {
 
         // Generate TypeScript for the component to populate the cache
         String typeScript1 = codeGenerator.generateTypeScriptForComponent(testComponent);
-        
+
         // Clear the cache for the component
         codeGenerator.clearTypeScriptCache(testComponent);
-        
+
         // Generate TypeScript again
         String typeScript2 = codeGenerator.generateTypeScriptForComponent(testComponent);
-        
+
         // Verify the TypeScript is the same (since the component hasn't changed)
         Assertions.assertEquals(typeScript1, typeScript2);
     }
@@ -189,7 +190,8 @@ public class TypeScriptCodeGeneratorTest {
             Assertions.assertNotNull(component, "Annotated component must be available");
             return componentType.cast(component);
         }
-        for (io.github.classgraph.ClassInfo classInfo : IGuiceContext.instance().getScanResult().getAllClasses()) {
+        for (io.github.classgraph.ClassInfo classInfo :
+                IGuiceContext.instance().getScanResult().getAllClasses()) {
             try {
                 Class<?> aClass = ClassLoading.loadClass(classInfo);
                 if (componentType.isAssignableFrom(aClass) && !aClass.isInterface() && !aClass.isAnnotation()) {

@@ -11,8 +11,7 @@ import java.util.Set;
 
 /** Creates a record solely to access its type-driven TypeScript renderer. */
 final class RecordDataTypeFactory {
-    private RecordDataTypeFactory() {
-    }
+    private RecordDataTypeFactory() {}
 
     static Object create(Class<?> type) throws ReflectiveOperationException {
         RecordComponent[] components = type.getRecordComponents();

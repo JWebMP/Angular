@@ -10,7 +10,4 @@ import com.jwebmp.core.base.angular.client.services.interfaces.INgDataType;
  */
 @NgDataType(NgDataType.DataTypeClass.Class)
 @NgConstructorParameter(value = "public contextIdService: ContextIdService", onParent = true, onSelf = false)
-public class DuplicateParamParentA implements INgDataType<DuplicateParamParentA>
-{
-}
-
+public class DuplicateParamParentA implements INgDataType<DuplicateParamParentA> {}

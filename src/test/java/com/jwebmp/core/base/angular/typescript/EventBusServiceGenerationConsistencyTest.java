@@ -35,8 +35,7 @@ import java.util.regex.Pattern;
  * TypeScript with the real {@link TypeScriptCodeGenerator} and asserting every {@code this.X}
  * member access resolves to a declared field, constructor parameter, getter/setter or method.</p>
  */
-public class EventBusServiceGenerationConsistencyTest
-{
+public class EventBusServiceGenerationConsistencyTest {
     /** Matches {@code this.<member>} accesses (identifiers may contain {@code $}, e.g. RxJS subjects). */
     private static final Pattern THIS_MEMBER = Pattern.compile("this\\.([A-Za-z_$][\\w$]*)");
 
@@ -48,40 +47,34 @@ public class EventBusServiceGenerationConsistencyTest
             Pattern.compile("(?:private|public|protected|readonly)\\s+([A-Za-z_$][\\w$]*)");
 
     /** Matches a method / getter / setter declaration line, e.g. {@code private foo(...): void {}. */
-    private static final Pattern METHOD_DECL =
-            Pattern.compile("^\\s*(?:(?:public|private|protected|static|async|override|get|set|readonly)\\s+)*([A-Za-z_$][\\w$]*)\\s*\\(");
+    private static final Pattern METHOD_DECL = Pattern.compile(
+            "^\\s*(?:(?:public|private|protected|static|async|override|get|set|readonly)\\s+)*([A-Za-z_$][\\w$]*)\\s*\\(");
 
     /** Matches a field declaration line, e.g. {@code private foo?: Bar;} (requires an access/readonly modifier). */
-    private static final Pattern FIELD_DECL =
-            Pattern.compile("^\\s*(?:(?:public|private|protected|static|readonly|override)\\s+)+([A-Za-z_$][\\w$]*)\\s*[?!:=;]");
+    private static final Pattern FIELD_DECL = Pattern.compile(
+            "^\\s*(?:(?:public|private|protected|static|readonly|override)\\s+)+([A-Za-z_$][\\w$]*)\\s*[?!:=;]");
 
     private INgApp<?> testApp;
     private TypeScriptCodeGenerator codeGenerator;
 
     @BeforeEach
-    public void setup()
-    {
+    public void setup() {
         ScanResult scanResult = IGuiceContext.instance().getScanResult();
-        for (ClassInfo classInfo : scanResult.getAllClasses())
-        {
-            try
-            {
+        for (ClassInfo classInfo : scanResult.getAllClasses()) {
+            try {
                 Class<?> aClass = ClassLoading.loadClass(classInfo);
-                if (INgApp.class.isAssignableFrom(aClass) && !aClass.isInterface() &&
-                        aClass.isAnnotationPresent(NgApp.class))
-                {
+                if (INgApp.class.isAssignableFrom(aClass)
+                        && !aClass.isInterface()
+                        && aClass.isAnnotationPresent(NgApp.class)) {
                     testApp = (INgApp<?>) IGuiceContext.get(aClass);
                     break;
                 }
-            }
-            catch (Exception ignored)
-            {
+            } catch (Exception ignored) {
                 // continue scanning
             }
         }
 
-        if (testApp == null)
-        {
+        if (testApp == null) {
             return;
         }
 
@@ -92,10 +85,8 @@ public class EventBusServiceGenerationConsistencyTest
     }
 
     @Test
-    public void testGeneratedEventBusServiceDeclaresContextIdService()
-    {
-        if (testApp == null)
-        {
+    public void testGeneratedEventBusServiceDeclaresContextIdService() {
+        if (testApp == null) {
             System.out.println("[DEBUG_LOG] No test app found. Skipping test.");
             return;
         }
@@ -104,16 +95,16 @@ public class EventBusServiceGenerationConsistencyTest
 
         // The service heavily uses this.contextIdService.* – it must be injected as a constructor parameter.
         Assertions.assertTrue(
-                Pattern.compile("contextIdService\\s*:\\s*ContextIdService").matcher(ts).find(),
-                "Generated EventBusService must inject ContextIdService as a constructor parameter, " +
-                        "otherwise ng build fails with TS2339. Generated TypeScript:\n" + ts);
+                Pattern.compile("contextIdService\\s*:\\s*ContextIdService")
+                        .matcher(ts)
+                        .find(),
+                "Generated EventBusService must inject ContextIdService as a constructor parameter, "
+                        + "otherwise ng build fails with TS2339. Generated TypeScript:\n" + ts);
     }
 
     @Test
-    public void testGeneratedEventBusServiceHasNoUndeclaredThisMembers()
-    {
-        if (testApp == null)
-        {
+    public void testGeneratedEventBusServiceHasNoUndeclaredThisMembers() {
+        if (testApp == null) {
             System.out.println("[DEBUG_LOG] No test app found. Skipping test.");
             return;
         }
@@ -128,24 +119,23 @@ public class EventBusServiceGenerationConsistencyTest
         Set<String> undeclared = new TreeSet<>();
 
         Matcher usage = THIS_MEMBER.matcher(code);
-        while (usage.find())
-        {
+        while (usage.find()) {
             String member = usage.group(1);
-            if (!declared.contains(member))
-            {
+            if (!declared.contains(member)) {
                 undeclared.add(member);
             }
         }
 
-        Assertions.assertTrue(undeclared.isEmpty(),
-                "Generated EventBusService accesses members via 'this.' that are never declared " +
-                        "(these become TS2339 errors during ng build): " + undeclared +
-                        "\nDeclared members were: " + new TreeSet<>(declared) +
-                        "\nGenerated TypeScript:\n" + ts);
+        Assertions.assertTrue(
+                undeclared.isEmpty(),
+                "Generated EventBusService accesses members via 'this.' that are never declared "
+                        + "(these become TS2339 errors during ng build): "
+                        + undeclared + "\nDeclared members were: "
+                        + new TreeSet<>(declared) + "\nGenerated TypeScript:\n"
+                        + ts);
     }
 
-    private String generateEventBusServiceTs()
-    {
+    private String generateEventBusServiceTs() {
         EventBusService<?> service = IGuiceContext.get(EventBusService.class);
         String ts = codeGenerator.generateTypeScriptForComponent(service);
         Assertions.assertNotNull(ts, "Generated EventBusService TypeScript should not be null");
@@ -158,9 +148,9 @@ public class EventBusServiceGenerationConsistencyTest
      * so that commented-out code is not mistaken for live member access. Line comments preceded by a
      * colon are preserved to avoid truncating URLs such as {@code ws://...} inside string literals.
      */
-    private String stripComments(String ts)
-    {
-        String noBlocks = Pattern.compile("/\\*.*?\\*/", Pattern.DOTALL).matcher(ts).replaceAll("");
+    private String stripComments(String ts) {
+        String noBlocks =
+                Pattern.compile("/\\*.*?\\*/", Pattern.DOTALL).matcher(ts).replaceAll("");
         return Pattern.compile("(?<!:)//[^\\n]*").matcher(noBlocks).replaceAll("");
     }
 
@@ -170,36 +160,27 @@ public class EventBusServiceGenerationConsistencyTest
      * up control-flow keywords such as {@code if}); this only risks missing a defect, never a false
      * failure, which keeps the build stable.
      */
-    private Set<String> collectDeclaredMembers(String ts)
-    {
+    private Set<String> collectDeclaredMembers(String ts) {
         Set<String> declared = new LinkedHashSet<>();
 
         Matcher ctor = CONSTRUCTOR.matcher(ts);
-        if (ctor.find())
-        {
+        if (ctor.find()) {
             Matcher param = CTOR_PARAM_PROP.matcher(ctor.group(1));
-            while (param.find())
-            {
+            while (param.find()) {
                 declared.add(param.group(1));
             }
         }
 
-        for (String line : ts.split("\\R"))
-        {
+        for (String line : ts.split("\\R")) {
             Matcher field = FIELD_DECL.matcher(line);
-            if (field.find())
-            {
+            if (field.find()) {
                 declared.add(field.group(1));
             }
             Matcher method = METHOD_DECL.matcher(line);
-            if (method.find())
-            {
+            if (method.find()) {
                 declared.add(method.group(1));
             }
         }
         return declared;
     }
 }
-
-
-

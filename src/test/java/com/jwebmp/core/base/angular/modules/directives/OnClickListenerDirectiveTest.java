@@ -6,8 +6,7 @@ import java.io.File;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-class OnClickListenerDirectiveTest
-{
+class OnClickListenerDirectiveTest {
     String expected = """
             import { EventBusService } from '../../../client/services/EventBusService/EventBusService';
             import { HostListener } from '@angular/core';
@@ -46,21 +45,19 @@ class OnClickListenerDirectiveTest
             ngOnInit() {
             }
             }
-            
+
             """;
 
     @Test
-    public void testRenderOfOnClick()
-    {
-        File f = new File("webroot/main/src/app/com/jwebmp/core/base/angular/modules/directives/OnClickListenerDirective/OnClickListenerDirective.ts");
+    public void testRenderOfOnClick() {
+        File f = new File(
+                "webroot/main/src/app/com/jwebmp/core/base/angular/modules/directives/OnClickListenerDirective/OnClickListenerDirective.ts");
         System.out.println("[DEBUG_LOG] Looking for file at: " + f.getAbsolutePath());
         System.out.println("[DEBUG_LOG] File exists: " + f.exists());
 
-        if (f.exists())
-        {
+        if (f.exists()) {
             String content = "";
-            try
-            {
+            try {
                 content = new String(java.nio.file.Files.readAllBytes(f.toPath()));
                 // Normalize line endings for robust comparison across OSes
                 content = content.replace("\r\n", "\n");
@@ -69,10 +66,10 @@ class OnClickListenerDirectiveTest
                 // Behavior-focused assertions instead of full file equality
                 assertTrue(content.contains("if(this.confirm)"), "Directive should check for confirm attribute");
                 assertTrue(content.contains("return;"), "Directive should early-return when confirm is present");
-                assertFalse(content.contains("confirm(this.confirmMessage)"), "Directive should not call window.confirm here");
-            }
-            catch (Exception e)
-            {
+                assertFalse(
+                        content.contains("confirm(this.confirmMessage)"),
+                        "Directive should not call window.confirm here");
+            } catch (Exception e) {
                 e.printStackTrace();
             }
         }

@@ -32,7 +32,8 @@ public class DependencyManagerTest {
         System.out.println("[DEBUG_LOG] Set currentAppFile to: " + tempAppDir.getAbsolutePath());
 
         // Find a test app to use
-        for (io.github.classgraph.ClassInfo classInfo : IGuiceContext.instance().getScanResult().getAllClasses()) {
+        for (io.github.classgraph.ClassInfo classInfo :
+                IGuiceContext.instance().getScanResult().getAllClasses()) {
             try {
                 Class<?> aClass = ClassLoading.loadClass(classInfo);
                 if (INgApp.class.isAssignableFrom(aClass) && !aClass.isInterface()) {
@@ -118,7 +119,8 @@ public class DependencyManagerTest {
             @Override
             public void installDependencies(File appBaseDirectory) {
                 // Mock implementation that doesn't actually install dependencies
-                System.out.println("[DEBUG_LOG] Mock installDependencies called for directory: " + appBaseDirectory.getAbsolutePath());
+                System.out.println("[DEBUG_LOG] Mock installDependencies called for directory: "
+                        + appBaseDirectory.getAbsolutePath());
             }
         };
 
@@ -150,7 +152,8 @@ public class DependencyManagerTest {
             @Override
             public void buildAngularApp(File appBaseDirectory) {
                 // Mock implementation that doesn't actually build the app
-                System.out.println("[DEBUG_LOG] Mock buildAngularApp called for directory: " + appBaseDirectory.getAbsolutePath());
+                System.out.println(
+                        "[DEBUG_LOG] Mock buildAngularApp called for directory: " + appBaseDirectory.getAbsolutePath());
             }
         };
 

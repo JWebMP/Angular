@@ -6,25 +6,18 @@ import lombok.Setter;
 
 @Getter
 @Setter
-public class NgForEmpty<J extends NgForEmpty<J>> extends DivSimple<J>
-{
-    public NgForEmpty()
-    {
-    }
+public class NgForEmpty<J extends NgForEmpty<J>> extends DivSimple<J> {
+    public NgForEmpty() {}
 
     @Override
-    protected StringBuilder renderHTML(int tabCount)
-    {
+    protected StringBuilder renderHTML(int tabCount) {
         StringBuilder sb = new StringBuilder();
         setCurrentTabIndents(tabCount);
-        sb.append(getCurrentTabIndentString())
-          .append("@empty {");
-        //sb.append(super.renderBeforeChildren());
+        sb.append(getCurrentTabIndentString()).append("@empty {");
+        // sb.append(super.renderBeforeChildren());
         sb.append(super.renderChildren());
-        //sb.append(super.renderAfterChildren());
-        sb.append("\n" + getCurrentTabIndentString())
-          .append("}");
+        // sb.append(super.renderAfterChildren());
+        sb.append("\n" + getCurrentTabIndentString()).append("}");
         return sb;
     }
-
 }

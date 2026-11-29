@@ -43,10 +43,11 @@ public class AngularModuleProcessor {
      * @param fileManager        The TypeScript file manager
      * @param componentProcessor The component processor
      */
-    public AngularModuleProcessor(INgApp<?> app,
-                                  TypeScriptCodeGenerator codeGenerator,
-                                  TypeScriptFileManager fileManager,
-                                  ComponentProcessor componentProcessor) {
+    public AngularModuleProcessor(
+            INgApp<?> app,
+            TypeScriptCodeGenerator codeGenerator,
+            TypeScriptFileManager fileManager,
+            ComponentProcessor componentProcessor) {
         this.app = app;
         this.codeGenerator = codeGenerator;
         this.fileManager = fileManager;
@@ -61,12 +62,11 @@ public class AngularModuleProcessor {
      * @param appClass     The Angular application class
      * @param srcDirectory The source directory
      */
-    public void processAngularModules(File currentApp,
-                                      ScanResult scan,
-                                      Class<? extends INgApp<?>> appClass,
-                                      File srcDirectory) {
+    public void processAngularModules(
+            File currentApp, ScanResult scan, Class<? extends INgApp<?>> appClass, File srcDirectory) {
         var ngModules = scan.getClassesWithAnnotation(NgModule.class);
-        LogManager.getLogger("TypescriptCompiler").debug("Found [{}] @NgModule annotated classes to render", ngModules.size());
+        LogManager.getLogger("TypescriptCompiler")
+                .debug("Found [{}] @NgModule annotated classes to render", ngModules.size());
         ngModules.forEach(a -> {
             LogManager.getLogger("TypescriptCompiler").trace("Rendering NgModule [{}]", a.getSimpleName());
             try {
@@ -86,18 +86,18 @@ public class AngularModuleProcessor {
      * @param appClass     The Angular application class
      * @param srcDirectory The source directory
      */
-    public void processStandaloneComponents(File currentApp,
-                                            ScanResult scan,
-                                            Class<? extends INgApp<?>> appClass,
-                                            File srcDirectory) {
+    public void processStandaloneComponents(
+            File currentApp, ScanResult scan, Class<? extends INgApp<?>> appClass, File srcDirectory) {
         if (app instanceof NGApplication<?> application) {
             var standaloneComponents = scan.getClassesWithAnnotation(NgComponent.class).stream()
-                                           .filter(a -> !a.isAbstract() && !a.isInterface())
-                                           .filter(a -> ClassLoading.loadClass(a).getAnnotation(NgComponent.class).standalone());
+                    .filter(a -> !a.isAbstract() && !a.isInterface())
+                    .filter(a -> ClassLoading.loadClass(a)
+                            .getAnnotation(NgComponent.class)
+                            .standalone());
 
             standaloneComponents.distinct().forEach(aClass -> {
                 LogManager.getLogger("TypescriptCompiler")
-                          .trace("Rendering Standalone Component [{}]", aClass.getSimpleName());
+                        .trace("Rendering Standalone Component [{}]", aClass.getSimpleName());
                 try {
                     processStandaloneComponent(currentApp, application, aClass, appClass, srcDirectory);
                 } catch (Throwable t) {
@@ -117,11 +117,8 @@ public class AngularModuleProcessor {
      * @param appClass     The Angular application class
      * @param srcDirectory The source directory
      */
-    public void processNgModuleFiles(File currentApp,
-                                     ClassInfo a,
-                                     ScanResult scan,
-                                     Class<? extends INgApp<?>> appClass,
-                                     File srcDirectory) {
+    public void processNgModuleFiles(
+            File currentApp, ClassInfo a, ScanResult scan, Class<? extends INgApp<?>> appClass, File srcDirectory) {
         CallScoper scoper = IGuiceContext.get(CallScoper.class);
         boolean scopeStarted = false;
         try {
@@ -133,8 +130,9 @@ public class AngularModuleProcessor {
             }
             Set<Class<?>> classes = new HashSet<>();
             if (a.isInterface() || a.isAbstract()) {
-                for (ClassInfo subclass : !a.isInterface() ? scan.getAllSubclasses(ClassLoading.loadClass(a)) : scan.getAllClassesImplementing(
-                        ClassLoading.loadClass(a))) {
+                for (ClassInfo subclass : !a.isInterface()
+                        ? scan.getAllSubclasses(ClassLoading.loadClass(a))
+                        : scan.getAllClassesImplementing(ClassLoading.loadClass(a))) {
                     if (!subclass.isAbstract() && !subclass.isInterface()) {
                         classes.add(ClassLoading.loadClass(subclass));
                     }
@@ -153,7 +151,10 @@ public class AngularModuleProcessor {
                         try {
                             fileManager.writeComponentToFile(module);
                         } catch (Throwable T) {
-                            log.error("Unable to write component file - " + module.getClass().getSimpleName(), T);
+                            log.error(
+                                    "Unable to write component file - "
+                                            + module.getClass().getSimpleName(),
+                                    T);
                         }
                     }
                 }
@@ -182,11 +183,12 @@ public class AngularModuleProcessor {
      * @param srcDirectory The source directory
      * @return Whether the component was processed successfully
      */
-    protected boolean processStandaloneComponent(File currentApp,
-                                                 NGApplication<?> application,
-                                                 ClassInfo aClass,
-                                                 Class<? extends INgApp<?>> appClass,
-                                                 File srcDirectory) {
+    protected boolean processStandaloneComponent(
+            File currentApp,
+            NGApplication<?> application,
+            ClassInfo aClass,
+            Class<? extends INgApp<?>> appClass,
+            File srcDirectory) {
         IComponent.getCurrentAppFile().set(currentApp);
         try {
             IComponent.app.set(application);
@@ -218,12 +220,13 @@ public class AngularModuleProcessor {
 
                 // Get file paths
                 File tsFile = fileManager.getComponentFilePath(component);
-                if (tsFile == null || !tsFile.getCanonicalPath().replace('\\', '/').contains("src/app/")) {
-                    log.error("Unable to write out component file - {}",
-                              tsFile != null ? tsFile.getCanonicalPath() : "null path");
+                if (tsFile == null
+                        || !tsFile.getCanonicalPath().replace('\\', '/').contains("src/app/")) {
+                    log.error(
+                            "Unable to write out component file - {}",
+                            tsFile != null ? tsFile.getCanonicalPath() : "null path");
                     return false;
                 }
-
 
                 // Generate CSS using the style base
                 StringBuilder cssString = hierarchyBase.cast().asStyleBase().renderCss(1);
@@ -260,18 +263,15 @@ public class AngularModuleProcessor {
      * @param appClass     The Angular application class
      * @param srcDirectory The source directory
      */
-    public void processNgServiceProviderFiles(File currentApp,
-                                              ClassInfo a,
-                                              ScanResult scan,
-                                              Class<? extends INgApp<?>> appClass,
-                                              File srcDirectory) {
+    public void processNgServiceProviderFiles(
+            File currentApp, ClassInfo a, ScanResult scan, Class<? extends INgApp<?>> appClass, File srcDirectory) {
         try {
             Set<Class<?>> classes = new HashSet<>();
             Class<?> aClass = ClassLoading.loadClass(a);
 
             if (a.isInterface() || a.isAbstract()) {
-                for (ClassInfo subclass : !a.isInterface() ? scan.getAllSubclasses(aClass) : scan.getAllClassesImplementing(
-                        aClass)) {
+                for (ClassInfo subclass :
+                        !a.isInterface() ? scan.getAllSubclasses(aClass) : scan.getAllClassesImplementing(aClass)) {
                     if (!subclass.isAbstract() && !subclass.isInterface()) {
                         classes.add(ClassLoading.loadClass(subclass));
                     }
@@ -283,7 +283,8 @@ public class AngularModuleProcessor {
             for (Class<?> clazz : classes) {
                 if (INgServiceProvider.class.isAssignableFrom(clazz)) {
                     INgServiceProvider<?> component = (INgServiceProvider<?>) IGuiceContext.get(clazz);
-                    String typeScript = codeGenerator.renderServiceProviderTS(component).toString();
+                    String typeScript =
+                            codeGenerator.renderServiceProviderTS(component).toString();
                     File file = fileManager.getComponentFilePath(component);
                     if (file != null) {
                         fileManager.writeComponentToFile(component);
@@ -304,18 +305,15 @@ public class AngularModuleProcessor {
      * @param appClass     The Angular application class
      * @param srcDirectory The source directory
      */
-    public void processNgDataTypeFiles(File currentApp,
-                                       ClassInfo a,
-                                       ScanResult scan,
-                                       Class<? extends INgApp<?>> appClass,
-                                       File srcDirectory) {
+    public void processNgDataTypeFiles(
+            File currentApp, ClassInfo a, ScanResult scan, Class<? extends INgApp<?>> appClass, File srcDirectory) {
         try {
             Set<Class<?>> classes = new HashSet<>();
             Class<?> aClass = ClassLoading.loadClass(a);
 
             if (a.isInterface() || a.isAbstract()) {
-                for (ClassInfo subclass : !a.isInterface() ? scan.getAllSubclasses(aClass) : scan.getAllClassesImplementing(
-                        aClass)) {
+                for (ClassInfo subclass :
+                        !a.isInterface() ? scan.getAllSubclasses(aClass) : scan.getAllClassesImplementing(aClass)) {
                     if (!subclass.isAbstract() && !subclass.isInterface()) {
                         classes.add(ClassLoading.loadClass(subclass));
                     }
@@ -326,10 +324,10 @@ public class AngularModuleProcessor {
 
             for (Class<?> clazz : classes) {
                 if (INgDataType.class.isAssignableFrom(clazz)) {
-                    INgDataType<?> component = (INgDataType<?>) (clazz.isRecord()
-                            ? RecordDataTypeFactory.create(clazz)
-                            : IGuiceContext.get(clazz));
-                    String typeScript = codeGenerator.renderDataTypeTS(component).toString();
+                    INgDataType<?> component = (INgDataType<?>)
+                            (clazz.isRecord() ? RecordDataTypeFactory.create(clazz) : IGuiceContext.get(clazz));
+                    String typeScript =
+                            codeGenerator.renderDataTypeTS(component).toString();
                     File file = fileManager.getComponentFilePath(component);
                     if (file != null) {
                         fileManager.writeComponentToFile(component);
@@ -350,18 +348,15 @@ public class AngularModuleProcessor {
      * @param appClass     The Angular application class
      * @param srcDirectory The source directory
      */
-    public void processNgProviderFiles(File currentApp,
-                                       ClassInfo a,
-                                       ScanResult scan,
-                                       Class<? extends INgApp<?>> appClass,
-                                       File srcDirectory) {
+    public void processNgProviderFiles(
+            File currentApp, ClassInfo a, ScanResult scan, Class<? extends INgApp<?>> appClass, File srcDirectory) {
         try {
             Set<Class<?>> classes = new HashSet<>();
             Class<?> aClass = ClassLoading.loadClass(a);
 
             if (a.isInterface() || a.isAbstract()) {
-                for (ClassInfo subclass : !a.isInterface() ? scan.getAllSubclasses(aClass) : scan.getAllClassesImplementing(
-                        aClass)) {
+                for (ClassInfo subclass :
+                        !a.isInterface() ? scan.getAllSubclasses(aClass) : scan.getAllClassesImplementing(aClass)) {
                     if (!subclass.isAbstract() && !subclass.isInterface()) {
                         classes.add(ClassLoading.loadClass(subclass));
                     }
@@ -373,11 +368,14 @@ public class AngularModuleProcessor {
             for (Class<?> clazz : classes) {
                 if (INgProvider.class.isAssignableFrom(clazz)) {
                     if (clazz == com.jwebmp.core.base.angular.client.services.TranslationService.class
-                            && com.jwebmp.core.base.angular.services.compiler.setup.AngularTranslationConfiguration.configuration(appClass) == null) {
+                            && com.jwebmp.core.base.angular.services.compiler.setup.AngularTranslationConfiguration
+                                            .configuration(appClass)
+                                    == null) {
                         continue;
                     }
                     INgProvider<?> component = (INgProvider<?>) IGuiceContext.get(clazz);
-                    String typeScript = codeGenerator.renderProviderTS(component).toString();
+                    String typeScript =
+                            codeGenerator.renderProviderTS(component).toString();
                     File file = fileManager.getComponentFilePath(component);
                     if (file != null) {
                         fileManager.writeComponentToFile(component);
@@ -398,18 +396,15 @@ public class AngularModuleProcessor {
      * @param appClass     The Angular application class
      * @param srcDirectory The source directory
      */
-    public void processNgDataServiceFiles(File currentApp,
-                                          ClassInfo a,
-                                          ScanResult scan,
-                                          Class<? extends INgApp<?>> appClass,
-                                          File srcDirectory) {
+    public void processNgDataServiceFiles(
+            File currentApp, ClassInfo a, ScanResult scan, Class<? extends INgApp<?>> appClass, File srcDirectory) {
         try {
             Set<Class<?>> classes = new HashSet<>();
             Class<?> aClass = ClassLoading.loadClass(a);
 
             if (a.isInterface() || a.isAbstract()) {
-                for (ClassInfo subclass : !a.isInterface() ? scan.getAllSubclasses(aClass) : scan.getAllClassesImplementing(
-                        aClass)) {
+                for (ClassInfo subclass :
+                        !a.isInterface() ? scan.getAllSubclasses(aClass) : scan.getAllClassesImplementing(aClass)) {
                     if (!subclass.isAbstract() && !subclass.isInterface()) {
                         classes.add(ClassLoading.loadClass(subclass));
                     }
@@ -442,16 +437,14 @@ public class AngularModuleProcessor {
      * @param appClass     The Angular application class
      * @param srcDirectory The source directory
      */
-    public void processNgDirectiveFiles(File currentApp,
-                                        ClassInfo a,
-                                        ScanResult scan,
-                                        Class<? extends INgApp<?>> appClass,
-                                        File srcDirectory) {
+    public void processNgDirectiveFiles(
+            File currentApp, ClassInfo a, ScanResult scan, Class<? extends INgApp<?>> appClass, File srcDirectory) {
         try {
             Set<Class<?>> classes = new HashSet<>();
             if (a.isInterface() || a.isAbstract()) {
-                for (ClassInfo subclass : !a.isInterface() ? scan.getAllSubclasses(ClassLoading.loadClass(a)) : scan.getAllClassesImplementing(
-                        ClassLoading.loadClass(a))) {
+                for (ClassInfo subclass : !a.isInterface()
+                        ? scan.getAllSubclasses(ClassLoading.loadClass(a))
+                        : scan.getAllClassesImplementing(ClassLoading.loadClass(a))) {
                     if (!subclass.isAbstract() && !subclass.isInterface()) {
                         classes.add(ClassLoading.loadClass(subclass));
                     }
@@ -483,10 +476,8 @@ public class AngularModuleProcessor {
      * @param appClass     The Angular application class
      * @param srcDirectory The source directory
      */
-    public void processDirectives(File currentApp,
-                                  ScanResult scan,
-                                  Class<? extends INgApp<?>> appClass,
-                                  File srcDirectory) {
+    public void processDirectives(
+            File currentApp, ScanResult scan, Class<? extends INgApp<?>> appClass, File srcDirectory) {
         scan.getClassesWithAnnotation(NgDirective.class).stream().forEach(a -> {
             LogManager.getLogger("TypescriptCompiler").trace("Rendering NgDirective [{}]", a.getSimpleName());
             processNgDirectiveFiles(currentApp, a, scan, appClass, srcDirectory);
@@ -501,10 +492,8 @@ public class AngularModuleProcessor {
      * @param appClass     The Angular application class
      * @param srcDirectory The source directory
      */
-    public void processDataServices(File currentApp,
-                                    ScanResult scan,
-                                    Class<? extends INgApp<?>> appClass,
-                                    File srcDirectory) {
+    public void processDataServices(
+            File currentApp, ScanResult scan, Class<? extends INgApp<?>> appClass, File srcDirectory) {
         scan.getClassesWithAnnotation(NgDataService.class).stream().forEach(a -> {
             LogManager.getLogger("TypescriptCompiler").trace("Rendering NgDataService [{}]", a.getSimpleName());
             processNgDataServiceFiles(currentApp, a, scan, appClass, srcDirectory);
@@ -519,10 +508,8 @@ public class AngularModuleProcessor {
      * @param appClass     The Angular application class
      * @param srcDirectory The source directory
      */
-    public void processProviders(File currentApp,
-                                 ScanResult scan,
-                                 Class<? extends INgApp<?>> appClass,
-                                 File srcDirectory) {
+    public void processProviders(
+            File currentApp, ScanResult scan, Class<? extends INgApp<?>> appClass, File srcDirectory) {
         scan.getClassesWithAnnotation(NgProvider.class).stream().forEach(a -> {
             LogManager.getLogger("TypescriptCompiler").trace("Rendering NgProvider [{}]", a.getSimpleName());
             processNgProviderFiles(currentApp, a, scan, appClass, srcDirectory);
@@ -537,10 +524,8 @@ public class AngularModuleProcessor {
      * @param appClass     The Angular application class
      * @param srcDirectory The source directory
      */
-    public void processDataTypes(File currentApp,
-                                 ScanResult scan,
-                                 Class<? extends INgApp<?>> appClass,
-                                 File srcDirectory) {
+    public void processDataTypes(
+            File currentApp, ScanResult scan, Class<? extends INgApp<?>> appClass, File srcDirectory) {
         scan.getClassesWithAnnotation(NgDataType.class).stream().forEach(a -> {
             LogManager.getLogger("TypescriptCompiler").trace("Rendering NgDataType [{}]", a.getSimpleName());
             processNgDataTypeFiles(currentApp, a, scan, appClass, srcDirectory);
@@ -555,10 +540,8 @@ public class AngularModuleProcessor {
      * @param appClass     The Angular application class
      * @param srcDirectory The source directory
      */
-    public void processServiceProviders(File currentApp,
-                                        ScanResult scan,
-                                        Class<? extends INgApp<?>> appClass,
-                                        File srcDirectory) {
+    public void processServiceProviders(
+            File currentApp, ScanResult scan, Class<? extends INgApp<?>> appClass, File srcDirectory) {
         scan.getClassesWithAnnotation(NgServiceProvider.class).stream().forEach(a -> {
             LogManager.getLogger("TypescriptCompiler").trace("Rendering NgServiceProvider [{}]", a.getSimpleName());
             processNgServiceProviderFiles(currentApp, a, scan, appClass, srcDirectory);
@@ -574,18 +557,15 @@ public class AngularModuleProcessor {
      * @param appClass     The Angular application class
      * @param srcDirectory The source directory
      */
-    public void processNgRestClientFiles(File currentApp,
-                                         ClassInfo a,
-                                         ScanResult scan,
-                                         Class<? extends INgApp<?>> appClass,
-                                         File srcDirectory) {
+    public void processNgRestClientFiles(
+            File currentApp, ClassInfo a, ScanResult scan, Class<? extends INgApp<?>> appClass, File srcDirectory) {
         try {
             Set<Class<?>> classes = new HashSet<>();
             Class<?> aClass = ClassLoading.loadClass(a);
 
             if (a.isInterface() || a.isAbstract()) {
-                for (ClassInfo subclass : !a.isInterface() ? scan.getAllSubclasses(aClass) : scan.getAllClassesImplementing(
-                        aClass)) {
+                for (ClassInfo subclass :
+                        !a.isInterface() ? scan.getAllSubclasses(aClass) : scan.getAllClassesImplementing(aClass)) {
                     if (!subclass.isAbstract() && !subclass.isInterface()) {
                         classes.add(ClassLoading.loadClass(subclass));
                     }
@@ -597,7 +577,8 @@ public class AngularModuleProcessor {
             for (Class<?> clazz : classes) {
                 if (INgRestClient.class.isAssignableFrom(clazz)) {
                     INgRestClient<?> component = (INgRestClient<?>) IGuiceContext.get(clazz);
-                    String typeScript = codeGenerator.renderRestClientTS(component).toString();
+                    String typeScript =
+                            codeGenerator.renderRestClientTS(component).toString();
                     File file = fileManager.getComponentFilePath(component);
                     if (file != null) {
                         fileManager.writeComponentToFile(component);
@@ -617,10 +598,8 @@ public class AngularModuleProcessor {
      * @param appClass     The Angular application class
      * @param srcDirectory The source directory
      */
-    public void processRestClients(File currentApp,
-                                   ScanResult scan,
-                                   Class<? extends INgApp<?>> appClass,
-                                   File srcDirectory) {
+    public void processRestClients(
+            File currentApp, ScanResult scan, Class<? extends INgApp<?>> appClass, File srcDirectory) {
         scan.getClassesWithAnnotation(NgRestClient.class).stream().forEach(a -> {
             LogManager.getLogger("TypescriptCompiler").trace("Rendering NgRestClient [{}]", a.getSimpleName());
             processNgRestClientFiles(currentApp, a, scan, appClass, srcDirectory);
@@ -636,10 +615,8 @@ public class AngularModuleProcessor {
      * @param appClass     The Angular application class
      * @param srcDirectory The source directory
      */
-    public void processAllComponents(File currentApp,
-                                     ScanResult scan,
-                                     Class<? extends INgApp<?>> appClass,
-                                     File srcDirectory) {
+    public void processAllComponents(
+            File currentApp, ScanResult scan, Class<? extends INgApp<?>> appClass, File srcDirectory) {
         log.info("Processing all Angular components");
 
         // Each phase is isolated so that a single failing phase can never stop the

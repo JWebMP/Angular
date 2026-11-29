@@ -14,31 +14,21 @@ import lombok.extern.log4j.Log4j2;
 import java.io.IOException;
 
 @Log4j2
-public class RebuildAppClickEvent extends ClickAdapter<RebuildAppClickEvent>
-{
-    public RebuildAppClickEvent()
-    {
-    }
+public class RebuildAppClickEvent extends ClickAdapter<RebuildAppClickEvent> {
+    public RebuildAppClickEvent() {}
 
-    public RebuildAppClickEvent(IComponentHierarchyBase<?, ?> component)
-    {
+    public RebuildAppClickEvent(IComponentHierarchyBase<?, ?> component) {
         super(component);
     }
 
     @Override
-    public Uni<Void> onClick(AjaxCall<?> call, AjaxResponse<?> response)
-    {
-        try
-        {
+    public Uni<Void> onClick(AjaxCall<?> call, AjaxResponse<?> response) {
+        try {
             new TypeScriptCompiler(IGuiceContext.get(AngularApp.class)).compileApp();
-        }
-        catch (IOException e)
-        {
+        } catch (IOException e) {
             log.error("Failed to compile TS", e);
         }
         response.addReaction(new AjaxResponseReaction<>("/", ReactionType.RedirectUrl));
-        return Uni.createFrom()
-                  .voidItem();
+        return Uni.createFrom().voidItem();
     }
-
 }

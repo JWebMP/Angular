@@ -18,12 +18,8 @@ import com.jwebmp.core.base.html.DivSimple;
 @NgComponentReference(DuplicateParamParentB.class)
 @NgConstructorParameter("private contextIdService: ContextIdService")
 public class DuplicateParamConsumerComponent extends DivSimple<DuplicateParamConsumerComponent>
-        implements INgComponent<DuplicateParamConsumerComponent>
-{
-    public DuplicateParamConsumerComponent()
-    {
+        implements INgComponent<DuplicateParamConsumerComponent> {
+    public DuplicateParamConsumerComponent() {
         add("Duplicate param consumer");
     }
 }
-
-

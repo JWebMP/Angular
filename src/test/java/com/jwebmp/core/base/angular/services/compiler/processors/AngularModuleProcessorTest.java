@@ -80,12 +80,13 @@ public class AngularModuleProcessorTest {
 
         // Get the app path
         File appPath = AppUtils.getAppPath((Class<? extends INgApp<?>>) testApp.getClass());
-        
+
         // Get the source directory
         File srcDirectory = new File(appPath, "src");
-        
+
         // Process Angular modules
-        moduleProcessor.processAngularModules(appPath, scanResult, (Class<? extends INgApp<?>>) testApp.getClass(), srcDirectory);
+        moduleProcessor.processAngularModules(
+                appPath, scanResult, (Class<? extends INgApp<?>>) testApp.getClass(), srcDirectory);
 
         // This test is more difficult to verify since it depends on modules in the classpath
         // We'll just verify it doesn't throw an exception
@@ -103,12 +104,13 @@ public class AngularModuleProcessorTest {
 
         // Get the app path
         File appPath = AppUtils.getAppPath((Class<? extends INgApp<?>>) testApp.getClass());
-        
+
         // Get the source directory
         File srcDirectory = new File(appPath, "src");
-        
+
         // Process standalone components
-        moduleProcessor.processStandaloneComponents(appPath, scanResult, (Class<? extends INgApp<?>>) testApp.getClass(), srcDirectory);
+        moduleProcessor.processStandaloneComponents(
+                appPath, scanResult, (Class<? extends INgApp<?>>) testApp.getClass(), srcDirectory);
 
         // This test is more difficult to verify since it depends on components in the classpath
         // We'll just verify it doesn't throw an exception
@@ -126,16 +128,21 @@ public class AngularModuleProcessorTest {
 
         // Get the app path
         File appPath = AppUtils.getAppPath((Class<? extends INgApp<?>>) testApp.getClass());
-        
+
         // Get the source directory
         File srcDirectory = new File(appPath, "src");
-        
+
         // Find a module class info
         ClassInfo moduleClassInfo = findClassInfoOfType(INgModule.class);
         if (moduleClassInfo != null) {
             // Process the module
-            moduleProcessor.processNgModuleFiles(appPath, moduleClassInfo, scanResult, (Class<? extends INgApp<?>>) testApp.getClass(), srcDirectory);
-            
+            moduleProcessor.processNgModuleFiles(
+                    appPath,
+                    moduleClassInfo,
+                    scanResult,
+                    (Class<? extends INgApp<?>>) testApp.getClass(),
+                    srcDirectory);
+
             // Verify the module was processed
             try {
                 INgModule<?> module = (INgModule<?>) IGuiceContext.get(ClassLoading.loadClass(moduleClassInfo));
@@ -143,7 +150,7 @@ public class AngularModuleProcessorTest {
                 if (moduleFile != null) {
                     Assertions.assertTrue(moduleFile.exists(), "Module file should exist");
                     System.out.println("[DEBUG_LOG] Module file: " + moduleFile.getAbsolutePath());
-                    
+
                     // Verify the file has content
                     String content = Files.readString(moduleFile.toPath());
                     Assertions.assertFalse(content.isEmpty(), "Module file should not be empty");
@@ -168,45 +175,53 @@ public class AngularModuleProcessorTest {
 
         // Get the app path
         File appPath = AppUtils.getAppPath((Class<? extends INgApp<?>>) testApp.getClass());
-        
+
         // Get the source directory
         File srcDirectory = new File(appPath, "src");
-        
+
         // Find a component class info
         ClassInfo componentClassInfo = findStandaloneComponentClassInfo();
         if (componentClassInfo != null) {
             // Process the component
             boolean result = moduleProcessor.processStandaloneComponent(
-                appPath, 
-                (NGApplication<?>) testApp, 
-                componentClassInfo, 
-                (Class<? extends INgApp<?>>) testApp.getClass(), 
-                srcDirectory
-            );
-            
+                    appPath,
+                    (NGApplication<?>) testApp,
+                    componentClassInfo,
+                    (Class<? extends INgApp<?>>) testApp.getClass(),
+                    srcDirectory);
+
             // Verify the component was processed
             if (result) {
                 try {
                     // Check if the component files were created
-                    File tsFile = AppUtils.getFile((Class<? extends INgApp<?>>) testApp.getClass(), ClassLoading.loadClass(componentClassInfo), ".ts");
-                    File htmlFile = AppUtils.getFile((Class<? extends INgApp<?>>) testApp.getClass(), ClassLoading.loadClass(componentClassInfo), ".html");
-                    File cssFile = AppUtils.getFile((Class<? extends INgApp<?>>) testApp.getClass(), ClassLoading.loadClass(componentClassInfo), ".scss");
-                    
+                    File tsFile = AppUtils.getFile(
+                            (Class<? extends INgApp<?>>) testApp.getClass(),
+                            ClassLoading.loadClass(componentClassInfo),
+                            ".ts");
+                    File htmlFile = AppUtils.getFile(
+                            (Class<? extends INgApp<?>>) testApp.getClass(),
+                            ClassLoading.loadClass(componentClassInfo),
+                            ".html");
+                    File cssFile = AppUtils.getFile(
+                            (Class<? extends INgApp<?>>) testApp.getClass(),
+                            ClassLoading.loadClass(componentClassInfo),
+                            ".scss");
+
                     if (tsFile != null) {
                         Assertions.assertTrue(tsFile.exists(), "TypeScript file should exist");
                         System.out.println("[DEBUG_LOG] TypeScript file: " + tsFile.getAbsolutePath());
-                        
+
                         // Verify the file has content
                         String content = Files.readString(tsFile.toPath());
                         Assertions.assertFalse(content.isEmpty(), "TypeScript file should not be empty");
                         System.out.println("[DEBUG_LOG] TypeScript file content length: " + content.length());
                     }
-                    
+
                     if (htmlFile != null) {
                         Assertions.assertTrue(htmlFile.exists(), "HTML file should exist");
                         System.out.println("[DEBUG_LOG] HTML file: " + htmlFile.getAbsolutePath());
                     }
-                    
+
                     if (cssFile != null) {
                         Assertions.assertTrue(cssFile.exists(), "CSS file should exist");
                         System.out.println("[DEBUG_LOG] CSS file: " + cssFile.getAbsolutePath());
@@ -233,12 +248,13 @@ public class AngularModuleProcessorTest {
 
         // Get the app path
         File appPath = AppUtils.getAppPath((Class<? extends INgApp<?>>) testApp.getClass());
-        
+
         // Get the source directory
         File srcDirectory = new File(appPath, "src");
-        
+
         // Process all components
-        moduleProcessor.processAllComponents(appPath, scanResult, (Class<? extends INgApp<?>>) testApp.getClass(), srcDirectory);
+        moduleProcessor.processAllComponents(
+                appPath, scanResult, (Class<? extends INgApp<?>>) testApp.getClass(), srcDirectory);
 
         // This test is more difficult to verify since it depends on components in the classpath
         // We'll just verify it doesn't throw an exception
@@ -249,18 +265,17 @@ public class AngularModuleProcessorTest {
      * Find a class info of a specific type
      */
     private ClassInfo findClassInfoOfType(Class<?> type) {
-        List<ClassInfo> classInfos = scanResult.getAllClasses()
-            .stream()
-            .filter(classInfo -> {
-                try {
-                    Class<?> clazz = ClassLoading.loadClass(classInfo);
-                    return type.isAssignableFrom(clazz) && !clazz.isInterface() && !clazz.isAnnotation();
-                } catch (Exception e) {
-                    return false;
-                }
-            })
-            .toList();
-        
+        List<ClassInfo> classInfos = scanResult.getAllClasses().stream()
+                .filter(classInfo -> {
+                    try {
+                        Class<?> clazz = ClassLoading.loadClass(classInfo);
+                        return type.isAssignableFrom(clazz) && !clazz.isInterface() && !clazz.isAnnotation();
+                    } catch (Exception e) {
+                        return false;
+                    }
+                })
+                .toList();
+
         return classInfos.isEmpty() ? null : classInfos.get(0);
     }
 
@@ -268,21 +283,25 @@ public class AngularModuleProcessorTest {
      * Find a standalone component class info
      */
     private ClassInfo findStandaloneComponentClassInfo() {
-        List<ClassInfo> classInfos = scanResult.getClassesWithAnnotation("com.jwebmp.core.base.angular.client.annotations.angular.NgComponent")
-            .stream()
-            .filter(classInfo -> {
-                try {
-                    // Check if the component is standalone
-                    return classInfo.getAllAnnotationInfo("com.jwebmp.core.base.angular.client.annotations.angular.NgComponent")
-                        .getParameterValues()
-                        .stream()
-                        .anyMatch(param -> param.getName().equals("standalone") && Boolean.TRUE.equals(param.getValue()));
-                } catch (Exception e) {
-                    return false;
-                }
-            })
-            .toList();
-        
+        List<ClassInfo> classInfos = scanResult
+                .getClassesWithAnnotation("com.jwebmp.core.base.angular.client.annotations.angular.NgComponent")
+                .stream()
+                .filter(classInfo -> {
+                    try {
+                        // Check if the component is standalone
+                        return classInfo
+                                .getAllAnnotationInfo(
+                                        "com.jwebmp.core.base.angular.client.annotations.angular.NgComponent")
+                                .getParameterValues()
+                                .stream()
+                                .anyMatch(param ->
+                                        param.getName().equals("standalone") && Boolean.TRUE.equals(param.getValue()));
+                    } catch (Exception e) {
+                        return false;
+                    }
+                })
+                .toList();
+
         return classInfos.isEmpty() ? null : classInfos.get(0);
     }
 }

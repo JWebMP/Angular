@@ -71,8 +71,11 @@ public class TypeScriptCompiler {
         // Set up the current app file
         File appPath = AppUtils.getAppPath((Class<? extends INgApp<?>>) app.getClass());
         currentAppFile.set(appPath);
-        log.info("Application [{}] is compiling to {}. Change with env property \"jwebmp\"", 
-                app.getClass().getAnnotation(com.jwebmp.core.base.angular.client.annotations.angular.NgApp.class).value(), 
+        log.info(
+                "Application [{}] is compiling to {}. Change with env property \"jwebmp\"",
+                app.getClass()
+                        .getAnnotation(com.jwebmp.core.base.angular.client.annotations.angular.NgApp.class)
+                        .value(),
                 appPath.getPath());
     }
 
@@ -89,12 +92,16 @@ public class TypeScriptCompiler {
                     IComponent.app.set(clazz);
                     File appPath = AppUtils.getAppPath((Class<? extends INgApp<?>>) clazz.getClass());
                     currentAppFile.set(appPath);
-                    log.debug("Generating Angular Application - ({}) in folder {}", 
-                            clazz.getClass().getSimpleName(), 
+                    log.debug(
+                            "Generating Angular Application - ({}) in folder {}",
+                            clazz.getClass().getSimpleName(),
                             appPath.getPath());
                     allApps.add(clazz);
                 } catch (ClassCastException e) {
-                    log.error("Cannot render app - {} / Annotated @NgApp does not implement INgApp", appClass.getSimpleName(), e);
+                    log.error(
+                            "Cannot render app - {} / Annotated @NgApp does not implement INgApp",
+                            appClass.getSimpleName(),
+                            e);
                 }
             }
         }
@@ -135,7 +142,8 @@ public class TypeScriptCompiler {
         StringBuilder sb = new StringBuilder();
         Class<? extends INgApp<?>> appClass = (Class<? extends INgApp<?>>) app.getClass();
         File appFile = AppUtils.getAppPath(appClass);
-        com.jwebmp.core.base.angular.services.compiler.setup.AngularApplicationToolchain.preflight(appClass, appFile.toPath());
+        com.jwebmp.core.base.angular.services.compiler.setup.AngularApplicationToolchain.preflight(
+                appClass, appFile.toPath());
         currentAppFile.set(appFile);
         IComponent.app.set(app);
         ScanResult scan = IGuiceContext.instance().getScanResult();
@@ -159,7 +167,8 @@ public class TypeScriptCompiler {
             // Render Angular application files
             renderAngularApplicationFiles(appClass);
 
-            com.jwebmp.core.base.angular.services.compiler.setup.AngularApplicationToolchain.record(appClass, appFile.toPath());
+            com.jwebmp.core.base.angular.services.compiler.setup.AngularApplicationToolchain.record(
+                    appClass, appFile.toPath());
             log.debug("Angular App Ready");
         } catch (IOException e) {
             log.error("Error compiling Angular application", e);
@@ -180,13 +189,13 @@ public class TypeScriptCompiler {
     private void setupEnvironment(Class<? extends INgApp<?>> appClass) {
         // Set up environment options
         IGuiceContext.get(com.jwebmp.core.base.angular.modules.services.base.EnvironmentModule.class)
-                     .getEnvironmentOptions()
-                     .setAppClass(appClass.getCanonicalName());
+                .getEnvironmentOptions()
+                .setAppClass(appClass.getCanonicalName());
 
         IGuiceContext.get(com.jwebmp.core.base.angular.modules.services.base.EnvironmentModule.class)
-                     .getEnvironmentOptions()
-                     .setProduction(app.getRunningEnvironment()
-                                       .equals(com.jwebmp.core.base.servlets.enumarations.DevelopmentEnvironments.Production));
+                .getEnvironmentOptions()
+                .setProduction(app.getRunningEnvironment()
+                        .equals(com.jwebmp.core.base.servlets.enumarations.DevelopmentEnvironments.Production));
     }
 
     /**
@@ -277,7 +286,8 @@ public class TypeScriptCompiler {
      */
     private void renderAngularApplicationFiles(Class<? extends INgApp<?>> appClass) throws IOException {
         ObjectMapper om = IGuiceContext.get(DefaultObjectMapper);
-        assetManager.renderAngularApplicationFiles(currentAppFile.get(), appClass, assetManager.processAssets(), app, om);
+        assetManager.renderAngularApplicationFiles(
+                currentAppFile.get(), appClass, assetManager.processAssets(), app, om);
     }
 
     /**
@@ -287,7 +297,9 @@ public class TypeScriptCompiler {
         if (dependencyManager.isOsSupported()) {
             dependencyManager.installDependencies(currentAppFile.get());
         } else {
-            log.warn("Dependency installation not supported on this operating system: {}", dependencyManager.getOsName());
+            log.warn(
+                    "Dependency installation not supported on this operating system: {}",
+                    dependencyManager.getOsName());
         }
     }
 
@@ -300,7 +312,9 @@ public class TypeScriptCompiler {
         if (dependencyManager.isOsSupported()) {
             dependencyManager.installDependencies(currentAppFile.get(), force);
         } else {
-            log.warn("Dependency installation not supported on this operating system: {}", dependencyManager.getOsName());
+            log.warn(
+                    "Dependency installation not supported on this operating system: {}",
+                    dependencyManager.getOsName());
         }
     }
 
@@ -312,10 +326,7 @@ public class TypeScriptCompiler {
      * @param angularCliVersion Desired Angular CLI version (optional)
      * @param force Whether to pass --force to npm install
      */
-    public void ensureToolchain(boolean downloadNpm,
-                                String nodeVersion,
-                                String angularCliVersion,
-                                boolean force) {
+    public void ensureToolchain(boolean downloadNpm, String nodeVersion, String angularCliVersion, boolean force) {
         if (dependencyManager.isOsSupported()) {
             dependencyManager.ensureToolchain(currentAppFile.get(), downloadNpm, nodeVersion, angularCliVersion, force);
         } else {

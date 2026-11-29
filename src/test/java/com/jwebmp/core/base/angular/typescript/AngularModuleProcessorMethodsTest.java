@@ -26,8 +26,7 @@ import java.nio.file.Path;
 /**
  * Tests for the specific methods in AngularModuleProcessor that were migrated from JWebMPTypeScriptCompiler
  */
-public class AngularModuleProcessorMethodsTest
-{
+public class AngularModuleProcessorMethodsTest {
     private AngularModuleProcessor moduleProcessor;
     private TypeScriptCodeGenerator codeGenerator;
     private TypeScriptFileManager fileManager;
@@ -46,36 +45,26 @@ public class AngularModuleProcessorMethodsTest
     Path tempDir;
 
     @BeforeEach
-    public void setup()
-    {
+    public void setup() {
         // Set up the currentAppFile ThreadLocal
         File tempAppDir = tempDir.toFile();
-        IComponent.getCurrentAppFile()
-                  .set(tempAppDir);
+        IComponent.getCurrentAppFile().set(tempAppDir);
         System.out.println("[DEBUG_LOG] Set currentAppFile to: " + tempAppDir.getAbsolutePath());
 
         // Find a test app to use
-        for (ClassInfo classInfo : IGuiceContext.instance()
-                                                .getScanResult()
-                                                .getAllClasses())
-        {
-            try
-            {
+        for (ClassInfo classInfo : IGuiceContext.instance().getScanResult().getAllClasses()) {
+            try {
                 Class<?> aClass = ClassLoading.loadClass(classInfo);
-                if (INgApp.class.isAssignableFrom(aClass) && !aClass.isInterface())
-                {
+                if (INgApp.class.isAssignableFrom(aClass) && !aClass.isInterface()) {
                     testApp = (INgApp<?>) IGuiceContext.get(aClass);
                     break;
                 }
-            }
-            catch (Exception e)
-            {
+            } catch (Exception e) {
                 // Continue to next class
             }
         }
 
-        if (testApp == null)
-        {
+        if (testApp == null) {
             System.out.println("[DEBUG_LOG] No test app found. Skipping tests.");
             return;
         }
@@ -97,133 +86,96 @@ public class AngularModuleProcessorMethodsTest
         findTestComponentClassInfos();
     }
 
-    private void findTestComponentClassInfos()
-    {
-        ScanResult scan = IGuiceContext.instance()
-                                       .getScanResult();
+    private void findTestComponentClassInfos() {
+        ScanResult scan = IGuiceContext.instance().getScanResult();
 
         // Find a test module class info
-        for (ClassInfo classInfo : scan.getAllClasses())
-        {
-            try
-            {
+        for (ClassInfo classInfo : scan.getAllClasses()) {
+            try {
                 Class<?> aClass = ClassLoading.loadClass(classInfo);
-                if (INgModule.class.isAssignableFrom(aClass) && !aClass.isInterface())
-                {
+                if (INgModule.class.isAssignableFrom(aClass) && !aClass.isInterface()) {
                     testModuleClassInfo = classInfo;
                     break;
                 }
-            }
-            catch (Exception e)
-            {
+            } catch (Exception e) {
                 // Continue to next class
             }
         }
 
         // Find a test component class info
-        for (ClassInfo classInfo : scan.getAllClasses())
-        {
-            try
-            {
+        for (ClassInfo classInfo : scan.getAllClasses()) {
+            try {
                 Class<?> aClass = ClassLoading.loadClass(classInfo);
-                if (INgComponent.class.isAssignableFrom(aClass) && !aClass.isInterface())
-                {
+                if (INgComponent.class.isAssignableFrom(aClass) && !aClass.isInterface()) {
                     testComponentClassInfo = classInfo;
                     break;
                 }
-            }
-            catch (Exception e)
-            {
+            } catch (Exception e) {
                 // Continue to next class
             }
         }
 
         // Find a test directive class info
-        for (ClassInfo classInfo : scan.getAllClasses())
-        {
-            try
-            {
+        for (ClassInfo classInfo : scan.getAllClasses()) {
+            try {
                 Class<?> aClass = ClassLoading.loadClass(classInfo);
-                if (INgDirective.class.isAssignableFrom(aClass) && !aClass.isInterface())
-                {
+                if (INgDirective.class.isAssignableFrom(aClass) && !aClass.isInterface()) {
                     testDirectiveClassInfo = classInfo;
                     break;
                 }
-            }
-            catch (Exception e)
-            {
+            } catch (Exception e) {
                 // Continue to next class
             }
         }
 
         // Find a test service class info
-        for (ClassInfo classInfo : scan.getAllClasses())
-        {
-            try
-            {
+        for (ClassInfo classInfo : scan.getAllClasses()) {
+            try {
                 Class<?> aClass = ClassLoading.loadClass(classInfo);
-                if (INgDataService.class.isAssignableFrom(aClass) && !aClass.isInterface())
-                {
+                if (INgDataService.class.isAssignableFrom(aClass) && !aClass.isInterface()) {
                     testServiceClassInfo = classInfo;
                     break;
                 }
-            }
-            catch (Exception e)
-            {
+            } catch (Exception e) {
                 // Continue to next class
             }
         }
 
         // Find a test data type class info
-        for (ClassInfo classInfo : scan.getAllClasses())
-        {
-            try
-            {
+        for (ClassInfo classInfo : scan.getAllClasses()) {
+            try {
                 Class<?> aClass = ClassLoading.loadClass(classInfo);
-                if (INgDataType.class.isAssignableFrom(aClass) && !aClass.isInterface())
-                {
+                if (INgDataType.class.isAssignableFrom(aClass) && !aClass.isInterface()) {
                     testDataTypeClassInfo = classInfo;
                     break;
                 }
-            }
-            catch (Exception e)
-            {
+            } catch (Exception e) {
                 // Continue to next class
             }
         }
 
         // Find a test provider class info
-        for (ClassInfo classInfo : scan.getAllClasses())
-        {
-            try
-            {
+        for (ClassInfo classInfo : scan.getAllClasses()) {
+            try {
                 Class<?> aClass = ClassLoading.loadClass(classInfo);
-                if (INgProvider.class.isAssignableFrom(aClass) && !aClass.isInterface())
-                {
+                if (INgProvider.class.isAssignableFrom(aClass) && !aClass.isInterface()) {
                     testProviderClassInfo = classInfo;
                     break;
                 }
-            }
-            catch (Exception e)
-            {
+            } catch (Exception e) {
                 // Continue to next class
             }
         }
 
         // Find a test service provider class info
-        for (ClassInfo classInfo : scan.getAllClasses())
-        {
-            try
-            {
+        for (ClassInfo classInfo : scan.getAllClasses()) {
+            try {
                 Class<?> aClass = ClassLoading.loadClass(classInfo);
-                if (INgServiceProvider.class.isAssignableFrom(aClass) && !aClass.isInterface())
-                {
+                if (INgServiceProvider.class.isAssignableFrom(aClass) && !aClass.isInterface()) {
                     testServiceProviderClassInfo = classInfo;
                     break;
                 }
-            }
-            catch (Exception e)
-            {
+            } catch (Exception e) {
                 // Continue to next class
             }
         }
@@ -233,10 +185,8 @@ public class AngularModuleProcessorMethodsTest
      * Test processing NgModuleFiles
      */
     @Test
-    public void testProcessNgModuleFiles() throws Exception
-    {
-        if (testApp == null || testModuleClassInfo == null)
-        {
+    public void testProcessNgModuleFiles() throws Exception {
+        if (testApp == null || testModuleClassInfo == null) {
             System.out.println("[DEBUG_LOG] No test app or module found. Skipping test.");
             return;
         }
@@ -246,26 +196,21 @@ public class AngularModuleProcessorMethodsTest
         System.out.println("[DEBUG_LOG] Module is abstract: " + testModuleClassInfo.isAbstract());
         System.out.println("[DEBUG_LOG] Module is interface: " + testModuleClassInfo.isInterface());
 
-        try
-        {
+        try {
             Class<?> moduleClass = ClassLoading.loadClass(testModuleClassInfo);
             System.out.println("[DEBUG_LOG] Module class: " + moduleClass.getName());
-            System.out.println("[DEBUG_LOG] Module is assignable from INgModule: " + INgModule.class.isAssignableFrom(moduleClass));
+            System.out.println("[DEBUG_LOG] Module is assignable from INgModule: "
+                    + INgModule.class.isAssignableFrom(moduleClass));
 
             // Try to instantiate the module
-            try
-            {
+            try {
                 INgModule<?> module = (INgModule<?>) IGuiceContext.get(moduleClass);
                 System.out.println("[DEBUG_LOG] Module instance: " + module);
-            }
-            catch (Exception e)
-            {
+            } catch (Exception e) {
                 System.out.println("[DEBUG_LOG] Error instantiating module: " + e.getMessage());
                 e.printStackTrace();
             }
-        }
-        catch (Exception e)
-        {
+        } catch (Exception e) {
             System.out.println("[DEBUG_LOG] Error loading module class: " + e.getMessage());
             e.printStackTrace();
         }
@@ -276,54 +221,42 @@ public class AngularModuleProcessorMethodsTest
         srcDirectory.mkdirs();
 
         // Get the scan result
-        ScanResult scan = IGuiceContext.instance()
-                                       .getScanResult();
+        ScanResult scan = IGuiceContext.instance().getScanResult();
 
         // Mock the file manager to write to our temporary directory
-        TypeScriptFileManager fileManagerSpy = new TypeScriptFileManager(testApp, codeGenerator, codeValidator)
-        {
+        TypeScriptFileManager fileManagerSpy = new TypeScriptFileManager(testApp, codeGenerator, codeValidator) {
             @Override
-            public File getComponentFilePath(IComponent<?> component)
-            {
-                System.out.println("[DEBUG_LOG] Getting component file path for: " + component.getClass()
-                                                                                              .getName());
-                File file = new File(srcDirectory, component.getClass()
-                                                            .getSimpleName() + ".ts");
+            public File getComponentFilePath(IComponent<?> component) {
+                System.out.println("[DEBUG_LOG] Getting component file path for: "
+                        + component.getClass().getName());
+                File file = new File(srcDirectory, component.getClass().getSimpleName() + ".ts");
                 System.out.println("[DEBUG_LOG] File path: " + file.getAbsolutePath());
                 return file;
             }
 
             @Override
-            public File writeComponentToFile(IComponent<?> component)
-            {
-                try
-                {
-                    System.out.println("[DEBUG_LOG] Writing component to file: " + component.getClass()
-                                                                                            .getName());
+            public File writeComponentToFile(IComponent<?> component) {
+                try {
+                    System.out.println("[DEBUG_LOG] Writing component to file: "
+                            + component.getClass().getName());
                     File file = getComponentFilePath(component);
-                    if (file != null)
-                    {
+                    if (file != null) {
                         System.out.println("[DEBUG_LOG] Writing to file: " + file.getAbsolutePath());
                         // Create parent directories if they don't exist
-                        if (file.getParentFile() != null)
-                        {
-                            file.getParentFile()
-                                .mkdirs();
+                        if (file.getParentFile() != null) {
+                            file.getParentFile().mkdirs();
                         }
                         // Write a dummy content to the file
-                        Files.writeString(file.toPath(), "// Test content for " + component.getClass()
-                                                                                           .getSimpleName());
+                        Files.writeString(
+                                file.toPath(),
+                                "// Test content for " + component.getClass().getSimpleName());
                         System.out.println("[DEBUG_LOG] File written successfully");
                         return file;
-                    }
-                    else
-                    {
+                    } else {
                         System.out.println("[DEBUG_LOG] File path is null");
                         return null;
                     }
-                }
-                catch (Exception e)
-                {
+                } catch (Exception e) {
                     System.out.println("[DEBUG_LOG] Error writing component to file: " + e.getMessage());
                     e.printStackTrace();
                     return null;
@@ -333,25 +266,14 @@ public class AngularModuleProcessorMethodsTest
 
         // Create a new module processor with our mocked file manager
         AngularModuleProcessor processorSpy = new AngularModuleProcessor(
-                testApp,
-                codeGenerator,
-                fileManagerSpy,
-                new ComponentProcessor(testApp, fileManagerSpy)
-        );
+                testApp, codeGenerator, fileManagerSpy, new ComponentProcessor(testApp, fileManagerSpy));
 
         // Use reflection to access the private method
         Method processNgModuleFilesMethod = AngularModuleProcessor.class.getDeclaredMethod(
-                "processNgModuleFiles",
-                File.class,
-                ClassInfo.class,
-                ScanResult.class,
-                Class.class,
-                File.class
-        );
+                "processNgModuleFiles", File.class, ClassInfo.class, ScanResult.class, Class.class, File.class);
         processNgModuleFilesMethod.setAccessible(true);
 
-        try
-        {
+        try {
             // Process the NgModuleFiles using reflection
             System.out.println("[DEBUG_LOG] Invoking processNgModuleFiles method");
             processNgModuleFilesMethod.invoke(
@@ -360,12 +282,9 @@ public class AngularModuleProcessorMethodsTest
                     testModuleClassInfo,
                     scan,
                     (Class<? extends INgApp<?>>) testApp.getClass(),
-                    srcDirectory
-            );
+                    srcDirectory);
             System.out.println("[DEBUG_LOG] Method invoked successfully");
-        }
-        catch (Exception e)
-        {
+        } catch (Exception e) {
             System.out.println("[DEBUG_LOG] Error invoking method: " + e.getMessage());
             e.printStackTrace();
         }
@@ -375,8 +294,7 @@ public class AngularModuleProcessorMethodsTest
         Assertions.assertNotNull(files);
 
         System.out.println("[DEBUG_LOG] Created " + files.length + " files:");
-        for (File file : files)
-        {
+        for (File file : files) {
             System.out.println("[DEBUG_LOG] - " + file.getName());
         }
 
@@ -390,10 +308,8 @@ public class AngularModuleProcessorMethodsTest
      * Test processing NgServiceProviderFiles
      */
     @Test
-    public void testProcessNgServiceProviderFiles() throws Exception
-    {
-        if (testApp == null || testServiceProviderClassInfo == null)
-        {
+    public void testProcessNgServiceProviderFiles() throws Exception {
+        if (testApp == null || testServiceProviderClassInfo == null) {
             System.out.println("[DEBUG_LOG] No test app or service provider found. Skipping test.");
             return;
         }
@@ -406,27 +322,19 @@ public class AngularModuleProcessorMethodsTest
         srcDirectory.mkdirs();
 
         // Get the scan result
-        ScanResult scan = IGuiceContext.instance()
-                                       .getScanResult();
+        ScanResult scan = IGuiceContext.instance().getScanResult();
 
         // Mock the file manager to write to our temporary directory
-        TypeScriptFileManager fileManagerSpy = new TypeScriptFileManager(testApp, codeGenerator, codeValidator)
-        {
+        TypeScriptFileManager fileManagerSpy = new TypeScriptFileManager(testApp, codeGenerator, codeValidator) {
             @Override
-            public File getComponentFilePath(IComponent<?> component)
-            {
-                return new File(srcDirectory, component.getClass()
-                                                       .getSimpleName() + ".ts");
+            public File getComponentFilePath(IComponent<?> component) {
+                return new File(srcDirectory, component.getClass().getSimpleName() + ".ts");
             }
         };
 
         // Create a new module processor with our mocked file manager
         AngularModuleProcessor processorSpy = new AngularModuleProcessor(
-                testApp,
-                codeGenerator,
-                fileManagerSpy,
-                new ComponentProcessor(testApp, fileManagerSpy)
-        );
+                testApp, codeGenerator, fileManagerSpy, new ComponentProcessor(testApp, fileManagerSpy));
 
         // Use reflection to access the private method
         Method processNgServiceProviderFilesMethod = AngularModuleProcessor.class.getDeclaredMethod(
@@ -435,8 +343,7 @@ public class AngularModuleProcessorMethodsTest
                 ClassInfo.class,
                 ScanResult.class,
                 Class.class,
-                File.class
-        );
+                File.class);
         processNgServiceProviderFilesMethod.setAccessible(true);
 
         // Process the NgServiceProviderFiles using reflection
@@ -446,16 +353,14 @@ public class AngularModuleProcessorMethodsTest
                 testServiceProviderClassInfo,
                 scan,
                 (Class<? extends INgApp<?>>) testApp.getClass(),
-                srcDirectory
-        );
+                srcDirectory);
 
         // Verify that files were created
         File[] files = srcDirectory.listFiles();
         Assertions.assertNotNull(files);
 
         System.out.println("[DEBUG_LOG] Created " + files.length + " files:");
-        for (File file : files)
-        {
+        for (File file : files) {
             System.out.println("[DEBUG_LOG] - " + file.getName());
         }
     }
@@ -464,10 +369,8 @@ public class AngularModuleProcessorMethodsTest
      * Test processing NgDataTypeFiles
      */
     @Test
-    public void testProcessNgDataTypeFiles() throws Exception
-    {
-        if (testApp == null || testDataTypeClassInfo == null)
-        {
+    public void testProcessNgDataTypeFiles() throws Exception {
+        if (testApp == null || testDataTypeClassInfo == null) {
             System.out.println("[DEBUG_LOG] No test app or data type found. Skipping test.");
             return;
         }
@@ -480,37 +383,23 @@ public class AngularModuleProcessorMethodsTest
         srcDirectory.mkdirs();
 
         // Get the scan result
-        ScanResult scan = IGuiceContext.instance()
-                                       .getScanResult();
+        ScanResult scan = IGuiceContext.instance().getScanResult();
 
         // Mock the file manager to write to our temporary directory
-        TypeScriptFileManager fileManagerSpy = new TypeScriptFileManager(testApp, codeGenerator, codeValidator)
-        {
+        TypeScriptFileManager fileManagerSpy = new TypeScriptFileManager(testApp, codeGenerator, codeValidator) {
             @Override
-            public File getComponentFilePath(IComponent<?> component)
-            {
-                return new File(srcDirectory, component.getClass()
-                                                       .getSimpleName() + ".ts");
+            public File getComponentFilePath(IComponent<?> component) {
+                return new File(srcDirectory, component.getClass().getSimpleName() + ".ts");
             }
         };
 
         // Create a new module processor with our mocked file manager
         AngularModuleProcessor processorSpy = new AngularModuleProcessor(
-                testApp,
-                codeGenerator,
-                fileManagerSpy,
-                new ComponentProcessor(testApp, fileManagerSpy)
-        );
+                testApp, codeGenerator, fileManagerSpy, new ComponentProcessor(testApp, fileManagerSpy));
 
         // Use reflection to access the private method
         Method processNgDataTypeFilesMethod = AngularModuleProcessor.class.getDeclaredMethod(
-                "processNgDataTypeFiles",
-                File.class,
-                ClassInfo.class,
-                ScanResult.class,
-                Class.class,
-                File.class
-        );
+                "processNgDataTypeFiles", File.class, ClassInfo.class, ScanResult.class, Class.class, File.class);
         processNgDataTypeFilesMethod.setAccessible(true);
 
         // Process the NgDataTypeFiles using reflection
@@ -520,16 +409,14 @@ public class AngularModuleProcessorMethodsTest
                 testDataTypeClassInfo,
                 scan,
                 (Class<? extends INgApp<?>>) testApp.getClass(),
-                srcDirectory
-        );
+                srcDirectory);
 
         // Verify that files were created
         File[] files = srcDirectory.listFiles();
         Assertions.assertNotNull(files);
 
         System.out.println("[DEBUG_LOG] Created " + files.length + " files:");
-        for (File file : files)
-        {
+        for (File file : files) {
             System.out.println("[DEBUG_LOG] - " + file.getName());
         }
     }
@@ -538,10 +425,8 @@ public class AngularModuleProcessorMethodsTest
      * Test processing NgProviderFiles
      */
     @Test
-    public void testProcessNgProviderFiles() throws Exception
-    {
-        if (testApp == null || testProviderClassInfo == null)
-        {
+    public void testProcessNgProviderFiles() throws Exception {
+        if (testApp == null || testProviderClassInfo == null) {
             System.out.println("[DEBUG_LOG] No test app or provider found. Skipping test.");
             return;
         }
@@ -554,37 +439,23 @@ public class AngularModuleProcessorMethodsTest
         srcDirectory.mkdirs();
 
         // Get the scan result
-        ScanResult scan = IGuiceContext.instance()
-                                       .getScanResult();
+        ScanResult scan = IGuiceContext.instance().getScanResult();
 
         // Mock the file manager to write to our temporary directory
-        TypeScriptFileManager fileManagerSpy = new TypeScriptFileManager(testApp, codeGenerator, codeValidator)
-        {
+        TypeScriptFileManager fileManagerSpy = new TypeScriptFileManager(testApp, codeGenerator, codeValidator) {
             @Override
-            public File getComponentFilePath(IComponent<?> component)
-            {
-                return new File(srcDirectory, component.getClass()
-                                                       .getSimpleName() + ".ts");
+            public File getComponentFilePath(IComponent<?> component) {
+                return new File(srcDirectory, component.getClass().getSimpleName() + ".ts");
             }
         };
 
         // Create a new module processor with our mocked file manager
         AngularModuleProcessor processorSpy = new AngularModuleProcessor(
-                testApp,
-                codeGenerator,
-                fileManagerSpy,
-                new ComponentProcessor(testApp, fileManagerSpy)
-        );
+                testApp, codeGenerator, fileManagerSpy, new ComponentProcessor(testApp, fileManagerSpy));
 
         // Use reflection to access the private method
         Method processNgProviderFilesMethod = AngularModuleProcessor.class.getDeclaredMethod(
-                "processNgProviderFiles",
-                File.class,
-                ClassInfo.class,
-                ScanResult.class,
-                Class.class,
-                File.class
-        );
+                "processNgProviderFiles", File.class, ClassInfo.class, ScanResult.class, Class.class, File.class);
         processNgProviderFilesMethod.setAccessible(true);
 
         // Process the NgProviderFiles using reflection
@@ -594,16 +465,14 @@ public class AngularModuleProcessorMethodsTest
                 testProviderClassInfo,
                 scan,
                 (Class<? extends INgApp<?>>) testApp.getClass(),
-                srcDirectory
-        );
+                srcDirectory);
 
         // Verify that files were created
         File[] files = srcDirectory.listFiles();
         Assertions.assertNotNull(files);
 
         System.out.println("[DEBUG_LOG] Created " + files.length + " files:");
-        for (File file : files)
-        {
+        for (File file : files) {
             System.out.println("[DEBUG_LOG] - " + file.getName());
         }
     }
@@ -612,10 +481,8 @@ public class AngularModuleProcessorMethodsTest
      * Test processing NgDataServiceFiles
      */
     @Test
-    public void testProcessNgDataServiceFiles() throws Exception
-    {
-        if (testApp == null || testServiceClassInfo == null)
-        {
+    public void testProcessNgDataServiceFiles() throws Exception {
+        if (testApp == null || testServiceClassInfo == null) {
             System.out.println("[DEBUG_LOG] No test app or service found. Skipping test.");
             return;
         }
@@ -628,37 +495,23 @@ public class AngularModuleProcessorMethodsTest
         srcDirectory.mkdirs();
 
         // Get the scan result
-        ScanResult scan = IGuiceContext.instance()
-                                       .getScanResult();
+        ScanResult scan = IGuiceContext.instance().getScanResult();
 
         // Mock the file manager to write to our temporary directory
-        TypeScriptFileManager fileManagerSpy = new TypeScriptFileManager(testApp, codeGenerator, codeValidator)
-        {
+        TypeScriptFileManager fileManagerSpy = new TypeScriptFileManager(testApp, codeGenerator, codeValidator) {
             @Override
-            public File getComponentFilePath(IComponent<?> component)
-            {
-                return new File(srcDirectory, component.getClass()
-                                                       .getSimpleName() + ".ts");
+            public File getComponentFilePath(IComponent<?> component) {
+                return new File(srcDirectory, component.getClass().getSimpleName() + ".ts");
             }
         };
 
         // Create a new module processor with our mocked file manager
         AngularModuleProcessor processorSpy = new AngularModuleProcessor(
-                testApp,
-                codeGenerator,
-                fileManagerSpy,
-                new ComponentProcessor(testApp, fileManagerSpy)
-        );
+                testApp, codeGenerator, fileManagerSpy, new ComponentProcessor(testApp, fileManagerSpy));
 
         // Use reflection to access the private method
         Method processNgDataServiceFilesMethod = AngularModuleProcessor.class.getDeclaredMethod(
-                "processNgDataServiceFiles",
-                File.class,
-                ClassInfo.class,
-                ScanResult.class,
-                Class.class,
-                File.class
-        );
+                "processNgDataServiceFiles", File.class, ClassInfo.class, ScanResult.class, Class.class, File.class);
         processNgDataServiceFilesMethod.setAccessible(true);
 
         // Process the NgDataServiceFiles using reflection
@@ -668,16 +521,14 @@ public class AngularModuleProcessorMethodsTest
                 testServiceClassInfo,
                 scan,
                 (Class<? extends INgApp<?>>) testApp.getClass(),
-                srcDirectory
-        );
+                srcDirectory);
 
         // Verify that files were created
         File[] files = srcDirectory.listFiles();
         Assertions.assertNotNull(files);
 
         System.out.println("[DEBUG_LOG] Created " + files.length + " files:");
-        for (File file : files)
-        {
+        for (File file : files) {
             System.out.println("[DEBUG_LOG] - " + file.getName());
         }
     }
@@ -686,10 +537,8 @@ public class AngularModuleProcessorMethodsTest
      * Test processing NgDirectiveFiles
      */
     @Test
-    public void testProcessNgDirectiveFiles() throws Exception
-    {
-        if (testApp == null || testDirectiveClassInfo == null)
-        {
+    public void testProcessNgDirectiveFiles() throws Exception {
+        if (testApp == null || testDirectiveClassInfo == null) {
             System.out.println("[DEBUG_LOG] No test app or directive found. Skipping test.");
             return;
         }
@@ -702,37 +551,23 @@ public class AngularModuleProcessorMethodsTest
         srcDirectory.mkdirs();
 
         // Get the scan result
-        ScanResult scan = IGuiceContext.instance()
-                                       .getScanResult();
+        ScanResult scan = IGuiceContext.instance().getScanResult();
 
         // Mock the file manager to write to our temporary directory
-        TypeScriptFileManager fileManagerSpy = new TypeScriptFileManager(testApp, codeGenerator, codeValidator)
-        {
+        TypeScriptFileManager fileManagerSpy = new TypeScriptFileManager(testApp, codeGenerator, codeValidator) {
             @Override
-            public File getComponentFilePath(IComponent<?> component)
-            {
-                return new File(srcDirectory, component.getClass()
-                                                       .getSimpleName() + ".ts");
+            public File getComponentFilePath(IComponent<?> component) {
+                return new File(srcDirectory, component.getClass().getSimpleName() + ".ts");
             }
         };
 
         // Create a new module processor with our mocked file manager
         AngularModuleProcessor processorSpy = new AngularModuleProcessor(
-                testApp,
-                codeGenerator,
-                fileManagerSpy,
-                new ComponentProcessor(testApp, fileManagerSpy)
-        );
+                testApp, codeGenerator, fileManagerSpy, new ComponentProcessor(testApp, fileManagerSpy));
 
         // Use reflection to access the private method
         Method processNgDirectiveFilesMethod = AngularModuleProcessor.class.getDeclaredMethod(
-                "processNgDirectiveFiles",
-                File.class,
-                ClassInfo.class,
-                ScanResult.class,
-                Class.class,
-                File.class
-        );
+                "processNgDirectiveFiles", File.class, ClassInfo.class, ScanResult.class, Class.class, File.class);
         processNgDirectiveFilesMethod.setAccessible(true);
 
         // Process the NgDirectiveFiles using reflection
@@ -742,16 +577,14 @@ public class AngularModuleProcessorMethodsTest
                 testDirectiveClassInfo,
                 scan,
                 (Class<? extends INgApp<?>>) testApp.getClass(),
-                srcDirectory
-        );
+                srcDirectory);
 
         // Verify that files were created
         File[] files = srcDirectory.listFiles();
         Assertions.assertNotNull(files);
 
         System.out.println("[DEBUG_LOG] Created " + files.length + " files:");
-        for (File file : files)
-        {
+        for (File file : files) {
             System.out.println("[DEBUG_LOG] - " + file.getName());
         }
     }

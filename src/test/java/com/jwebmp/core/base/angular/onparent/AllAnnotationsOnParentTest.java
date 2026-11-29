@@ -20,32 +20,27 @@ import static org.junit.jupiter.api.Assertions.*;
  * Comprehensive test that verifies ALL annotations with onParent=true propagate correctly
  * from a referenced data type to the consuming component's TypeScript output.
  */
-public class AllAnnotationsOnParentTest
-{
+public class AllAnnotationsOnParentTest {
     private static String rendered;
     private static boolean initialized = false;
 
     @BeforeAll
-    public static void setup()
-    {
+    public static void setup() {
         var scanResult = IGuiceContext.instance().getScanResult();
         INgApp<?> testApp = null;
-        for (var classInfo : scanResult.getAllClasses())
-        {
-            try
-            {
+        for (var classInfo : scanResult.getAllClasses()) {
+            try {
                 Class<?> aClass = ClassLoading.loadClass(classInfo);
-                if (INgApp.class.isAssignableFrom(aClass) && !aClass.isInterface() &&
-                    aClass.isAnnotationPresent(NgApp.class))
-                {
+                if (INgApp.class.isAssignableFrom(aClass)
+                        && !aClass.isInterface()
+                        && aClass.isAnnotationPresent(NgApp.class)) {
                     testApp = (INgApp<?>) IGuiceContext.get(aClass);
                     break;
                 }
+            } catch (Exception e) {
             }
-            catch (Exception e) { }
         }
-        if (testApp != null)
-        {
+        if (testApp != null) {
             File appPath = AppUtils.getAppPath((Class<? extends INgApp<?>>) testApp.getClass());
             IComponent.getCurrentAppFile().set(appPath);
             IComponent.app.set(testApp);
@@ -66,18 +61,18 @@ public class AllAnnotationsOnParentTest
     // ═══════════════════════════════════════════════════════════════════════════
 
     @Test
-    public void testImportReference_inject()
-    {
+    public void testImportReference_inject() {
         if (!initialized) return;
-        assertTrue(rendered.contains("inject"),
+        assertTrue(
+                rendered.contains("inject"),
                 "Should contain 'inject' import from @NgImportReference(onParent=true):\n" + rendered);
     }
 
     @Test
-    public void testImportReference_EventEmitter()
-    {
+    public void testImportReference_EventEmitter() {
         if (!initialized) return;
-        assertTrue(rendered.contains("EventEmitter"),
+        assertTrue(
+                rendered.contains("EventEmitter"),
                 "Should contain 'EventEmitter' import from @NgImportReference(onParent=true):\n" + rendered);
     }
 
@@ -86,10 +81,10 @@ public class AllAnnotationsOnParentTest
     // ═══════════════════════════════════════════════════════════════════════════
 
     @Test
-    public void testImportModule_CommonModule()
-    {
+    public void testImportModule_CommonModule() {
         if (!initialized) return;
-        assertTrue(rendered.contains("CommonModule"),
+        assertTrue(
+                rendered.contains("CommonModule"),
                 "Should contain 'CommonModule' from @NgImportModule(onParent=true):\n" + rendered);
     }
 
@@ -98,10 +93,10 @@ public class AllAnnotationsOnParentTest
     // ═══════════════════════════════════════════════════════════════════════════
 
     @Test
-    public void testImportProvider_AllAnnotationsService()
-    {
+    public void testImportProvider_AllAnnotationsService() {
         if (!initialized) return;
-        assertTrue(rendered.contains("AllAnnotationsService"),
+        assertTrue(
+                rendered.contains("AllAnnotationsService"),
                 "Should contain 'AllAnnotationsService' from @NgImportProvider(onParent=true):\n" + rendered);
     }
 
@@ -110,19 +105,17 @@ public class AllAnnotationsOnParentTest
     // ═══════════════════════════════════════════════════════════════════════════
 
     @Test
-    public void testField_propagates()
-    {
+    public void testField_propagates() {
         if (!initialized) return;
-        assertTrue(rendered.contains("allAnnotations: AllAnnotationsDataType = inject(AllAnnotationsDataType)"),
+        assertTrue(
+                rendered.contains("allAnnotations: AllAnnotationsDataType = inject(AllAnnotationsDataType)"),
                 "Should contain onParent field:\n" + rendered);
     }
 
     @Test
-    public void testField_selfDoesNotPropagate()
-    {
+    public void testField_selfDoesNotPropagate() {
         if (!initialized) return;
-        assertFalse(rendered.contains("selfOnlyField"),
-                "onSelf=true field should NOT propagate:\n" + rendered);
+        assertFalse(rendered.contains("selfOnlyField"), "onSelf=true field should NOT propagate:\n" + rendered);
     }
 
     // ═══════════════════════════════════════════════════════════════════════════
@@ -130,8 +123,7 @@ public class AllAnnotationsOnParentTest
     // ═══════════════════════════════════════════════════════════════════════════
 
     @Test
-    public void testGlobalField_propagates()
-    {
+    public void testGlobalField_propagates() {
         if (!initialized) return;
         // Note: NgGlobalField onParent propagation is collected in the ComponentConfiguration
         // but the current INgComponent rendering does not output global fields from the config.
@@ -146,10 +138,10 @@ public class AllAnnotationsOnParentTest
     // ═══════════════════════════════════════════════════════════════════════════
 
     @Test
-    public void testSignal_propagates()
-    {
+    public void testSignal_propagates() {
         if (!initialized) return;
-        assertTrue(rendered.contains("parentCounter"),
+        assertTrue(
+                rendered.contains("parentCounter"),
                 "Should contain signal 'parentCounter' from @NgSignal(onParent=true):\n" + rendered);
     }
 
@@ -158,19 +150,17 @@ public class AllAnnotationsOnParentTest
     // ═══════════════════════════════════════════════════════════════════════════
 
     @Test
-    public void testMethod_propagates()
-    {
+    public void testMethod_propagates() {
         if (!initialized) return;
-        assertTrue(rendered.contains("parentMethod()"),
+        assertTrue(
+                rendered.contains("parentMethod()"),
                 "Should contain method 'parentMethod' from @NgMethod(onParent=true):\n" + rendered);
     }
 
     @Test
-    public void testMethod_selfDoesNotPropagate()
-    {
+    public void testMethod_selfDoesNotPropagate() {
         if (!initialized) return;
-        assertFalse(rendered.contains("selfMethod()"),
-                "onSelf=true method should NOT propagate:\n" + rendered);
+        assertFalse(rendered.contains("selfMethod()"), "onSelf=true method should NOT propagate:\n" + rendered);
     }
 
     // ═══════════════════════════════════════════════════════════════════════════
@@ -178,10 +168,10 @@ public class AllAnnotationsOnParentTest
     // ═══════════════════════════════════════════════════════════════════════════
 
     @Test
-    public void testInterface_propagates()
-    {
+    public void testInterface_propagates() {
         if (!initialized) return;
-        assertTrue(rendered.contains("OnInit"),
+        assertTrue(
+                rendered.contains("OnInit"),
                 "Should contain interface 'OnInit' from @NgInterface(onParent=true):\n" + rendered);
     }
 
@@ -190,10 +180,10 @@ public class AllAnnotationsOnParentTest
     // ═══════════════════════════════════════════════════════════════════════════
 
     @Test
-    public void testInject_propagates()
-    {
+    public void testInject_propagates() {
         if (!initialized) return;
-        assertTrue(rendered.contains("allAnno"),
+        assertTrue(
+                rendered.contains("allAnno"),
                 "Should contain inject 'allAnno' from @NgInject(onParent=true):\n" + rendered);
     }
 
@@ -202,19 +192,18 @@ public class AllAnnotationsOnParentTest
     // ═══════════════════════════════════════════════════════════════════════════
 
     @Test
-    public void testConstructorParameter_propagates()
-    {
+    public void testConstructorParameter_propagates() {
         if (!initialized) return;
-        assertTrue(rendered.contains("parentInjected"),
+        assertTrue(
+                rendered.contains("parentInjected"),
                 "Should contain constructor param from @NgConstructorParameter(onParent=true):\n" + rendered);
     }
 
     @Test
-    public void testConstructorParameter_selfDoesNotPropagate()
-    {
+    public void testConstructorParameter_selfDoesNotPropagate() {
         if (!initialized) return;
-        assertFalse(rendered.contains("selfInjected"),
-                "onSelf=true constructor param should NOT propagate:\n" + rendered);
+        assertFalse(
+                rendered.contains("selfInjected"), "onSelf=true constructor param should NOT propagate:\n" + rendered);
     }
 
     // ═══════════════════════════════════════════════════════════════════════════
@@ -222,18 +211,18 @@ public class AllAnnotationsOnParentTest
     // ═══════════════════════════════════════════════════════════════════════════
 
     @Test
-    public void testConstructorBody_propagates()
-    {
+    public void testConstructorBody_propagates() {
         if (!initialized) return;
-        assertTrue(rendered.contains("parent constructor body"),
+        assertTrue(
+                rendered.contains("parent constructor body"),
                 "Should contain constructor body from @NgConstructorBody(onParent=true):\n" + rendered);
     }
 
     @Test
-    public void testConstructorBody_selfDoesNotPropagate()
-    {
+    public void testConstructorBody_selfDoesNotPropagate() {
         if (!initialized) return;
-        assertFalse(rendered.contains("self constructor body"),
+        assertFalse(
+                rendered.contains("self constructor body"),
                 "onSelf=true constructor body should NOT propagate:\n" + rendered);
     }
 
@@ -242,10 +231,10 @@ public class AllAnnotationsOnParentTest
     // ═══════════════════════════════════════════════════════════════════════════
 
     @Test
-    public void testOnInit_propagates()
-    {
+    public void testOnInit_propagates() {
         if (!initialized) return;
-        assertTrue(rendered.contains("parent onInit"),
+        assertTrue(
+                rendered.contains("parent onInit"),
                 "Should contain ngOnInit body from @NgOnInit(onParent=true):\n" + rendered);
     }
 
@@ -254,10 +243,10 @@ public class AllAnnotationsOnParentTest
     // ═══════════════════════════════════════════════════════════════════════════
 
     @Test
-    public void testOnDestroy_propagates()
-    {
+    public void testOnDestroy_propagates() {
         if (!initialized) return;
-        assertTrue(rendered.contains("parent onDestroy"),
+        assertTrue(
+                rendered.contains("parent onDestroy"),
                 "Should contain ngOnDestroy body from @NgOnDestroy(onParent=true):\n" + rendered);
     }
 
@@ -266,10 +255,10 @@ public class AllAnnotationsOnParentTest
     // ═══════════════════════════════════════════════════════════════════════════
 
     @Test
-    public void testAfterViewInit_propagates()
-    {
+    public void testAfterViewInit_propagates() {
         if (!initialized) return;
-        assertTrue(rendered.contains("parent afterViewInit"),
+        assertTrue(
+                rendered.contains("parent afterViewInit"),
                 "Should contain afterViewInit body from @NgAfterViewInit(onParent=true):\n" + rendered);
     }
 
@@ -278,10 +267,10 @@ public class AllAnnotationsOnParentTest
     // ═══════════════════════════════════════════════════════════════════════════
 
     @Test
-    public void testAfterViewChecked_propagates()
-    {
+    public void testAfterViewChecked_propagates() {
         if (!initialized) return;
-        assertTrue(rendered.contains("parent afterViewChecked"),
+        assertTrue(
+                rendered.contains("parent afterViewChecked"),
                 "Should contain afterViewChecked body from @NgAfterViewChecked(onParent=true):\n" + rendered);
     }
 
@@ -290,10 +279,10 @@ public class AllAnnotationsOnParentTest
     // ═══════════════════════════════════════════════════════════════════════════
 
     @Test
-    public void testAfterContentInit_propagates()
-    {
+    public void testAfterContentInit_propagates() {
         if (!initialized) return;
-        assertTrue(rendered.contains("parent afterContentInit"),
+        assertTrue(
+                rendered.contains("parent afterContentInit"),
                 "Should contain afterContentInit body from @NgAfterContentInit(onParent=true):\n" + rendered);
     }
 
@@ -302,12 +291,10 @@ public class AllAnnotationsOnParentTest
     // ═══════════════════════════════════════════════════════════════════════════
 
     @Test
-    public void testAfterContentChecked_propagates()
-    {
+    public void testAfterContentChecked_propagates() {
         if (!initialized) return;
-        assertTrue(rendered.contains("parent afterContentChecked"),
+        assertTrue(
+                rendered.contains("parent afterContentChecked"),
                 "Should contain afterContentChecked body from @NgAfterContentChecked(onParent=true):\n" + rendered);
     }
 }
-
-

@@ -5,27 +5,19 @@ import com.jwebmp.core.base.angular.modules.directives.OnClickListenerDirective;
 import com.jwebmp.core.events.services.IOnClickService;
 import com.jwebmp.core.htmlbuilder.javascript.events.interfaces.IEvent;
 
-public class OnClickListener implements IOnClickService<OnClickListener>
-{
+public class OnClickListener implements IOnClickService<OnClickListener> {
     @Override
-    public void onCreate(IEvent<?, ?> e)
-    {
-        if (e.getComponent() != null)
-        {
+    public void onCreate(IEvent<?, ?> e) {
+        if (e.getComponent() != null) {
             e.getComponent()
                     .cast()
                     .asAttributeBase()
-                    .addAttribute("clickClassName", e.getClass()
-                            .getCanonicalName());
+                    .addAttribute("clickClassName", e.getClass().getCanonicalName());
 
-            e.getComponent()
-                    .addConfiguration(AnnotationUtils.getNgComponentReference(OnClickListenerDirective.class));
+            e.getComponent().addConfiguration(AnnotationUtils.getNgComponentReference(OnClickListenerDirective.class));
         }
     }
 
     @Override
-    public void onCall(IEvent<?, ?> e)
-    {
-
-    }
+    public void onCall(IEvent<?, ?> e) {}
 }

@@ -47,8 +47,9 @@ public class AngularAppSetupTest {
         for (io.github.classgraph.ClassInfo classInfo : scanResult.getAllClasses()) {
             try {
                 Class<?> aClass = ClassLoading.loadClass(classInfo);
-                if (INgApp.class.isAssignableFrom(aClass) && !aClass.isInterface() &&
-                    aClass.isAnnotationPresent(NgApp.class)) {
+                if (INgApp.class.isAssignableFrom(aClass)
+                        && !aClass.isInterface()
+                        && aClass.isAnnotationPresent(NgApp.class)) {
                     testApp = (INgApp<?>) IGuiceContext.get(aClass);
                     break;
                 }
@@ -169,10 +170,11 @@ public class AngularAppSetupTest {
         String content = Files.readString(polyfillsFile.toPath());
         System.out.println("[DEBUG_LOG] polyfills.ts content: " + content);
         // Modern Angular projects can use an empty polyfills file.
-        try (var resource = com.jwebmp.core.base.angular.typescript.JWebMP.ResourceLocator.class
-                .getResourceAsStream("polyfills.ts")) {
+        try (var resource = com.jwebmp.core.base.angular.typescript.JWebMP.ResourceLocator.class.getResourceAsStream(
+                "polyfills.ts")) {
             if (resource != null) {
-                Assertions.assertEquals(new String(resource.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8), content);
+                Assertions.assertEquals(
+                        new String(resource.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8), content);
             }
         }
     }
@@ -190,7 +192,8 @@ public class AngularAppSetupTest {
         appSetup.processAppConfigFile((Class<? extends INgApp<?>>) testApp.getClass(), scanResult);
 
         // Get the actual file path using AppUtils
-        File appConfigFile = new File(AppUtils.getAppSrcPath((Class<? extends INgApp<?>>) testApp.getClass()), "app.config.ts");
+        File appConfigFile =
+                new File(AppUtils.getAppSrcPath((Class<? extends INgApp<?>>) testApp.getClass()), "app.config.ts");
         System.out.println("[DEBUG_LOG] app.config.ts file path: " + appConfigFile.getAbsolutePath());
 
         Assertions.assertTrue(appConfigFile.exists());
@@ -305,23 +308,26 @@ public class AngularAppSetupTest {
 
         // Verify it contains an import for the referenced AngularFormDataProvider
         String referencedName = AnnotationUtils.getTsFilename(AngularFormDataProvider.class);
-        Assertions.assertTrue(generatedTs.contains(referencedName),
-                "Rendered TypeScript should contain import for NgComponentReference target '" + referencedName + "', but was:\n" + generatedTs);
+        Assertions.assertTrue(
+                generatedTs.contains(referencedName),
+                "Rendered TypeScript should contain import for NgComponentReference target '" + referencedName
+                        + "', but was:\n" + generatedTs);
 
         // Verify the import statement is a proper import line
-        Assertions.assertTrue(generatedTs.contains("import"),
-                "Rendered TypeScript should contain import statements");
+        Assertions.assertTrue(generatedTs.contains("import"), "Rendered TypeScript should contain import statements");
 
         // Verify it contains the @Component decorator
-        Assertions.assertTrue(generatedTs.contains("@Component("),
-                "Rendered TypeScript should contain @Component decorator");
+        Assertions.assertTrue(
+                generatedTs.contains("@Component("), "Rendered TypeScript should contain @Component decorator");
 
         // Verify it contains the component selector
-        Assertions.assertTrue(generatedTs.contains("data-component"),
+        Assertions.assertTrue(
+                generatedTs.contains("data-component"),
                 "Rendered TypeScript should contain the component selector 'data-component'");
 
         // Verify it contains the class declaration
-        Assertions.assertTrue(generatedTs.contains("export class AngularDataComponent"),
+        Assertions.assertTrue(
+                generatedTs.contains("export class AngularDataComponent"),
                 "Rendered TypeScript should contain the class declaration");
     }
 
@@ -348,17 +354,23 @@ public class AngularAppSetupTest {
         Assertions.assertFalse(generatedTs.isEmpty(), "Generated TypeScript should not be empty");
 
         // Verify it contains imports for BOTH referenced components
-        String eventBusServiceName = AnnotationUtils.getTsFilename(com.jwebmp.core.base.angular.client.services.EventBusService.class);
-        String eventBusListenerDirectiveName = AnnotationUtils.getTsFilename(com.jwebmp.core.base.angular.client.services.EventBusListenerDirective.class);
+        String eventBusServiceName =
+                AnnotationUtils.getTsFilename(com.jwebmp.core.base.angular.client.services.EventBusService.class);
+        String eventBusListenerDirectiveName = AnnotationUtils.getTsFilename(
+                com.jwebmp.core.base.angular.client.services.EventBusListenerDirective.class);
 
-        Assertions.assertTrue(generatedTs.contains(eventBusServiceName),
-                "Rendered TypeScript should contain import for NgComponentReference target '" + eventBusServiceName + "', but was:\n" + generatedTs);
-        Assertions.assertTrue(generatedTs.contains(eventBusListenerDirectiveName),
-                "Rendered TypeScript should contain import for NgComponentReference target '" + eventBusListenerDirectiveName + "', but was:\n" + generatedTs);
+        Assertions.assertTrue(
+                generatedTs.contains(eventBusServiceName),
+                "Rendered TypeScript should contain import for NgComponentReference target '" + eventBusServiceName
+                        + "', but was:\n" + generatedTs);
+        Assertions.assertTrue(
+                generatedTs.contains(eventBusListenerDirectiveName),
+                "Rendered TypeScript should contain import for NgComponentReference target '"
+                        + eventBusListenerDirectiveName + "', but was:\n" + generatedTs);
 
         // Verify the @Component decorator is present
-        Assertions.assertTrue(generatedTs.contains("@Component("),
-                "Rendered TypeScript should contain @Component decorator");
+        Assertions.assertTrue(
+                generatedTs.contains("@Component("), "Rendered TypeScript should contain @Component decorator");
     }
 
     @Test
@@ -376,8 +388,7 @@ public class AngularAppSetupTest {
         // Verify the annotation is present on the class
         List<NgComponentReference> refs = IGuiceContext.get(AnnotationHelper.class)
                 .getAnnotationFromClass(AngularDataComponent.class, NgComponentReference.class);
-        Assertions.assertFalse(refs.isEmpty(),
-                "AngularDataComponent should have @NgComponentReference annotations");
+        Assertions.assertFalse(refs.isEmpty(), "AngularDataComponent should have @NgComponentReference annotations");
 
         // Generate TypeScript using the compiler output
         String generatedTs = codeGenerator.generateTypeScriptForComponent(dataComponent);
@@ -388,10 +399,12 @@ public class AngularAppSetupTest {
         // For each NgComponentReference annotation, verify the import appears in the rendered output
         for (NgComponentReference ref : refs) {
             String refClassName = AnnotationUtils.getTsFilename(ref.value());
-            Assertions.assertTrue(generatedTs.contains("import"),
-                    "Rendered TypeScript should contain import statements");
-            Assertions.assertTrue(generatedTs.contains(refClassName),
-                    "Rendered TypeScript should contain import for referenced component '" + refClassName + "' from @NgComponentReference, but was:\n" + generatedTs);
+            Assertions.assertTrue(
+                    generatedTs.contains("import"), "Rendered TypeScript should contain import statements");
+            Assertions.assertTrue(
+                    generatedTs.contains(refClassName),
+                    "Rendered TypeScript should contain import for referenced component '" + refClassName
+                            + "' from @NgComponentReference, but was:\n" + generatedTs);
             System.out.println("[DEBUG_LOG] Verified import for @NgComponentReference target: " + refClassName);
         }
     }
@@ -423,19 +436,21 @@ public class AngularAppSetupTest {
 
         // Verify the TypeScript is not null or empty
         Assertions.assertNotNull(generatedTs, "Generated TypeScript should not be null");
-        Assertions.assertFalse(generatedTs.isEmpty(), "Generated TypeScript should not be empty for the boot component");
+        Assertions.assertFalse(
+                generatedTs.isEmpty(), "Generated TypeScript should not be empty for the boot component");
 
         // Verify it contains import statements
-        Assertions.assertTrue(generatedTs.contains("import"),
-                "Boot component TypeScript should contain import statements");
+        Assertions.assertTrue(
+                generatedTs.contains("import"), "Boot component TypeScript should contain import statements");
 
         // Verify it contains the @Component decorator
-        Assertions.assertTrue(generatedTs.contains("@Component("),
-                "Boot component TypeScript should contain @Component decorator");
+        Assertions.assertTrue(
+                generatedTs.contains("@Component("), "Boot component TypeScript should contain @Component decorator");
 
         // Verify it contains the class export
         String bootClassName = AnnotationUtils.getTsFilename(bootComponentClass);
-        Assertions.assertTrue(generatedTs.contains("export class " + bootClassName),
+        Assertions.assertTrue(
+                generatedTs.contains("export class " + bootClassName),
                 "Boot component TypeScript should contain 'export class " + bootClassName + "'");
     }
 
@@ -458,21 +473,23 @@ public class AngularAppSetupTest {
         Assertions.assertTrue(mainTs.length() > 0, "Rendered main.ts should not be empty");
 
         // Verify it contains the bootstrap call
-        Assertions.assertTrue(mainTs.toString().contains("bootstrapApplication("),
+        Assertions.assertTrue(
+                mainTs.toString().contains("bootstrapApplication("),
                 "main.ts should contain bootstrapApplication call");
 
         // Verify it imports the boot component
         NgApp ngApp = testApp.getClass().getAnnotation(NgApp.class);
         String bootComponentName = ngApp.bootComponent().getSimpleName();
-        Assertions.assertTrue(mainTs.toString().contains(bootComponentName),
+        Assertions.assertTrue(
+                mainTs.toString().contains(bootComponentName),
                 "main.ts should import the boot component '" + bootComponentName + "'");
 
         // Verify it imports appConfig
-        Assertions.assertTrue(mainTs.toString().contains("appConfig"),
-                "main.ts should import appConfig");
+        Assertions.assertTrue(mainTs.toString().contains("appConfig"), "main.ts should import appConfig");
 
         // Verify it imports from @angular/platform-browser
-        Assertions.assertTrue(mainTs.toString().contains("@angular/platform-browser"),
+        Assertions.assertTrue(
+                mainTs.toString().contains("@angular/platform-browser"),
                 "main.ts should import from @angular/platform-browser");
     }
 
@@ -494,16 +511,20 @@ public class AngularAppSetupTest {
                 // Only test actual @NgComponent-annotated classes, skip INgApp implementations
                 // (app classes like AngularApp/NGApplication correctly return empty TypeScript
                 // since they are bootstrapped via main.ts, not rendered as components)
-                if (INgComponent.class.isAssignableFrom(aClass) && !aClass.isInterface() && !aClass.isAnnotation()
+                if (INgComponent.class.isAssignableFrom(aClass)
+                        && !aClass.isInterface()
+                        && !aClass.isAnnotation()
                         && !INgApp.class.isAssignableFrom(aClass)
-                        && aClass.isAnnotationPresent(com.jwebmp.core.base.angular.client.annotations.angular.NgComponent.class)) {
+                        && aClass.isAnnotationPresent(
+                                com.jwebmp.core.base.angular.client.annotations.angular.NgComponent.class)) {
                     IComponent<?> component = (IComponent<?>) IGuiceContext.get(aClass);
                     String generatedTs = codeGenerator.generateTypeScriptForComponent(component);
 
                     componentCount++;
 
                     if (generatedTs == null || generatedTs.isEmpty()) {
-                        System.out.println("[DEBUG_LOG] WARN: Empty TypeScript for component: " + aClass.getSimpleName());
+                        System.out.println(
+                                "[DEBUG_LOG] WARN: Empty TypeScript for component: " + aClass.getSimpleName());
                         failedCount++;
                     } else {
                         // Verify each component has at least an import and class declaration
@@ -511,10 +532,12 @@ public class AngularAppSetupTest {
                         boolean hasClassDeclaration = generatedTs.contains("export class");
 
                         if (!hasImport) {
-                            System.out.println("[DEBUG_LOG] WARN: No import statements in TypeScript for: " + aClass.getSimpleName());
+                            System.out.println("[DEBUG_LOG] WARN: No import statements in TypeScript for: "
+                                    + aClass.getSimpleName());
                         }
                         if (!hasClassDeclaration) {
-                            System.out.println("[DEBUG_LOG] WARN: No class declaration in TypeScript for: " + aClass.getSimpleName());
+                            System.out.println("[DEBUG_LOG] WARN: No class declaration in TypeScript for: "
+                                    + aClass.getSimpleName());
                         }
 
                         // Verify any @NgComponentReference annotations on this class are reflected in the output
@@ -523,13 +546,14 @@ public class AngularAppSetupTest {
                         for (NgComponentReference ref : refs) {
                             String refName = AnnotationUtils.getTsFilename(ref.value());
                             if (!generatedTs.contains(refName)) {
-                                System.out.println("[DEBUG_LOG] FAIL: Component " + aClass.getSimpleName() +
-                                        " has @NgComponentReference(" + ref.value().getSimpleName() +
-                                        ") but rendered TypeScript does not contain '" + refName + "'");
+                                System.out.println("[DEBUG_LOG] FAIL: Component " + aClass.getSimpleName()
+                                        + " has @NgComponentReference("
+                                        + ref.value().getSimpleName() + ") but rendered TypeScript does not contain '"
+                                        + refName + "'");
                                 failedCount++;
                             } else {
-                                System.out.println("[DEBUG_LOG] OK: Component " + aClass.getSimpleName() +
-                                        " correctly imports @NgComponentReference target: " + refName);
+                                System.out.println("[DEBUG_LOG] OK: Component " + aClass.getSimpleName()
+                                        + " correctly imports @NgComponentReference target: " + refName);
                             }
                         }
                     }
@@ -541,7 +565,9 @@ public class AngularAppSetupTest {
 
         System.out.println("[DEBUG_LOG] Processed " + componentCount + " components, " + failedCount + " had issues");
         Assertions.assertTrue(componentCount > 0, "Should have found at least one component to test");
-        Assertions.assertEquals(0, failedCount,
+        Assertions.assertEquals(
+                0,
+                failedCount,
                 "All components should render valid TypeScript with their @NgComponentReference imports resolved");
     }
 }

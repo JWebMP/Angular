@@ -11,15 +11,12 @@ import com.jwebmp.core.base.html.DivSimple;
 
 @NgComponent(value = "test-component")
 public class AngularTestComponent extends DivSimple<AngularTestComponent>
-        implements INgComponent<AngularTestComponent>
-{
+        implements INgComponent<AngularTestComponent> {
     @Inject
-    public void initialize()
-    {
+    public void initialize() {
         add(new ProductList());
 
-        add(new DivSimple<>().addClass("container")
-                .add(new RouterOutlet<>()));
+        add(new DivSimple<>().addClass("container").add(new RouterOutlet<>()));
 
         Button button = new Button();
         button.setText("click me");
@@ -30,16 +27,14 @@ public class AngularTestComponent extends DivSimple<AngularTestComponent>
         serverClickable.setText("Server click?");
         serverClickable.addEvent(new ServerClickEvent());
         add(serverClickable);
-        //add(new ProductList());
+        // add(new ProductList());
 
         Button rebuildButton = new Button();
         rebuildButton.setText("Rebuild app");
         rebuildButton.addEvent(new RebuildAppClickEvent());
         add(rebuildButton);
-        //add(new ProductList());
+        // add(new ProductList());
 
         add(new AngularDataComponent());
-
     }
-
 }

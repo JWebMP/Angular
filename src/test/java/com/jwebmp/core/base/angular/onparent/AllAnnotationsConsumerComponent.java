@@ -11,11 +11,8 @@ import com.jwebmp.core.base.html.DivSimple;
 @NgComponent("test-all-annotations-consumer")
 @NgComponentReference(AllAnnotationsDataType.class)
 public class AllAnnotationsConsumerComponent extends DivSimple<AllAnnotationsConsumerComponent>
-        implements INgComponent<AllAnnotationsConsumerComponent>
-{
-    public AllAnnotationsConsumerComponent()
-    {
+        implements INgComponent<AllAnnotationsConsumerComponent> {
+    public AllAnnotationsConsumerComponent() {
         add("All annotations consumer");
     }
 }
-

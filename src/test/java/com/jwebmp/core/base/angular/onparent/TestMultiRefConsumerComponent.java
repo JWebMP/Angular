@@ -14,11 +14,8 @@ import com.jwebmp.core.base.html.DivSimple;
 @NgComponentReference(TestParentProvider.class)
 @NgComponentReference(TestHighlightDirective.class)
 public class TestMultiRefConsumerComponent extends DivSimple<TestMultiRefConsumerComponent>
-        implements INgComponent<TestMultiRefConsumerComponent>
-{
-    public TestMultiRefConsumerComponent()
-    {
+        implements INgComponent<TestMultiRefConsumerComponent> {
+    public TestMultiRefConsumerComponent() {
         add("Multi-reference consumer component");
     }
 }
-

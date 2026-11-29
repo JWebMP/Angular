@@ -22,7 +22,7 @@ public class AngularTSPostStartup implements IGuicePostStartup<AngularTSPostStar
     private Vertx vertx;
 
     public static Path basePath;
-    //public static boolean loadTSOnStartup = Environment.getProperty("LoadTSOnStartup", "true")
+    // public static boolean loadTSOnStartup = Environment.getProperty("LoadTSOnStartup", "true")
     //                                                   .equals("true");
     public static boolean buildApp = true;
 
@@ -30,27 +30,30 @@ public class AngularTSPostStartup implements IGuicePostStartup<AngularTSPostStar
     public List<Uni<Boolean>> postLoad() {
         // Skip TypeScript rendering if globally disabled, but still allow the server to start
         if (!AngularTsProcessingConfig.isEnabled()) {
-            log.info("Angular TypeScript processing is disabled; skipping TS render on post-startup. Web server will still start and serve routes.");
+            log.info(
+                    "Angular TypeScript processing is disabled; skipping TS render on post-startup. Web server will still start and serve routes.");
             return List.of(Uni.createFrom().item(true));
         }
 
-        Uni<Boolean> processingUni = Multi.createFrom().iterable(TypeScriptCompiler.getAllApps())
-                .onItem().transformToUniAndConcatenate(app ->
-                        Uni.createFrom().<INgApp<?>>completionStage(
-                                vertx.executeBlocking(() -> {
+        Uni<Boolean> processingUni = Multi.createFrom()
+                .iterable(TypeScriptCompiler.getAllApps())
+                .onItem()
+                .transformToUniAndConcatenate(app -> Uni.createFrom()
+                        .<INgApp<?>>completionStage(vertx.executeBlocking(() -> {
                                     try {
                                         TypeScriptCompiler compiler = new TypeScriptCompiler(app);
-                                        log.info("Post Startup - Generating @NgApp (" + getTsFilename(app.getClass()) + ") " +
-                                                "in folder " + getClassDirectory(app.getClass()));
+                                        log.info("Post Startup - Generating @NgApp (" + getTsFilename(app.getClass())
+                                                + ") " + "in folder " + getClassDirectory(app.getClass()));
                                         compiler.compileApp();
                                     } catch (Throwable t) {
-                                        log.error("Unable to generate @NgApp (" + getTsFilename(app.getClass()) + ")", t);
+                                        log.error(
+                                                "Unable to generate @NgApp (" + getTsFilename(app.getClass()) + ")", t);
                                     }
                                     return app;
-                                }).toCompletionStage()
-                        )
-                )
-                .collect().asList()
+                                })
+                                .toCompletionStage()))
+                .collect()
+                .asList()
                 .map(apps -> true);
 
         return List.of(processingUni);

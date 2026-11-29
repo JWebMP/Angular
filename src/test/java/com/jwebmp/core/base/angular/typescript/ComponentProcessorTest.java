@@ -41,11 +41,13 @@ public class ComponentProcessorTest {
         System.out.println("[DEBUG_LOG] Set currentAppFile to: " + tempAppDir.getAbsolutePath());
 
         // Find a test app to use
-        for (io.github.classgraph.ClassInfo classInfo : IGuiceContext.instance().getScanResult().getAllClasses()) {
+        for (io.github.classgraph.ClassInfo classInfo :
+                IGuiceContext.instance().getScanResult().getAllClasses()) {
             try {
                 Class<?> aClass = ClassLoading.loadClass(classInfo);
-                if (INgApp.class.isAssignableFrom(aClass) && !aClass.isInterface() && 
-                    aClass.isAnnotationPresent(NgApp.class)) {
+                if (INgApp.class.isAssignableFrom(aClass)
+                        && !aClass.isInterface()
+                        && aClass.isAnnotationPresent(NgApp.class)) {
                     testApp = (INgApp<?>) IGuiceContext.get(aClass);
                     break;
                 }
@@ -63,7 +65,7 @@ public class ComponentProcessorTest {
         codeGenerator = new TypeScriptCodeGenerator(testApp);
         codeValidator = new TypeScriptCodeValidator();
         fileManager = new TypeScriptFileManager(testApp, codeGenerator, codeValidator);
-        
+
         // Initialize the component processor
         componentProcessor = new ComponentProcessor(testApp, fileManager);
     }
@@ -83,12 +85,12 @@ public class ComponentProcessorTest {
         if (component != null) {
             components.add(component);
         }
-        
+
         INgModule<?> module = findTestComponent(INgModule.class);
         if (module != null) {
             components.add(module);
         }
-        
+
         if (components.isEmpty()) {
             System.out.println("[DEBUG_LOG] No test components found. Skipping test.");
             return;
@@ -100,11 +102,12 @@ public class ComponentProcessorTest {
         // Verify the result is not empty
         System.out.println("[DEBUG_LOG] Processed " + result.size() + " components");
         Assertions.assertFalse(result.isEmpty());
-        
+
         // Verify each component has a file
         for (Map.Entry<IComponent<?>, File> entry : result.entrySet()) {
-            System.out.println("[DEBUG_LOG] Component: " + entry.getKey().getClass().getSimpleName() + 
-                              ", File: " + entry.getValue().getAbsolutePath());
+            System.out.println(
+                    "[DEBUG_LOG] Component: " + entry.getKey().getClass().getSimpleName() + ", File: "
+                            + entry.getValue().getAbsolutePath());
             Assertions.assertNotNull(entry.getValue());
             Assertions.assertTrue(entry.getValue().exists());
         }
@@ -124,11 +127,12 @@ public class ComponentProcessorTest {
 
         // Verify the result
         System.out.println("[DEBUG_LOG] Processed " + result.size() + " components of type INgComponent");
-        
+
         // Log the components
         for (Map.Entry<IComponent<?>, File> entry : result.entrySet()) {
-            System.out.println("[DEBUG_LOG] Component: " + entry.getKey().getClass().getSimpleName() + 
-                              ", File: " + entry.getValue().getAbsolutePath());
+            System.out.println(
+                    "[DEBUG_LOG] Component: " + entry.getKey().getClass().getSimpleName() + ", File: "
+                            + entry.getValue().getAbsolutePath());
         }
     }
 
@@ -146,7 +150,7 @@ public class ComponentProcessorTest {
 
         // Verify the filter is not null
         Assertions.assertNotNull(packageFilter);
-        
+
         // Test the filter with some classes
         Assertions.assertTrue(packageFilter.test(INgComponent.class));
         Assertions.assertTrue(packageFilter.test(INgModule.class));
@@ -166,9 +170,10 @@ public class ComponentProcessorTest {
 
         // Verify the filter is not null
         Assertions.assertNotNull(packageFilterClassInfo);
-        
+
         // Test the filter with some class infos
-        for (io.github.classgraph.ClassInfo classInfo : IGuiceContext.instance().getScanResult().getAllClasses()) {
+        for (io.github.classgraph.ClassInfo classInfo :
+                IGuiceContext.instance().getScanResult().getAllClasses()) {
             if (classInfo.getPackageName().startsWith("com.jwebmp")) {
                 Assertions.assertTrue(packageFilterClassInfo.test(classInfo));
                 break;
@@ -180,7 +185,8 @@ public class ComponentProcessorTest {
      * Helper method to find a test component of a specific type
      */
     private <T> T findTestComponent(Class<T> componentType) {
-        for (io.github.classgraph.ClassInfo classInfo : IGuiceContext.instance().getScanResult().getAllClasses()) {
+        for (io.github.classgraph.ClassInfo classInfo :
+                IGuiceContext.instance().getScanResult().getAllClasses()) {
             try {
                 Class<?> aClass = ClassLoading.loadClass(classInfo);
                 if (componentType.isAssignableFrom(aClass) && !aClass.isInterface() && !aClass.isAnnotation()) {

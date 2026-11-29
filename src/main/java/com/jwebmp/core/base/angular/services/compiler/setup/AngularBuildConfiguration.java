@@ -15,8 +15,7 @@ import java.util.Locale;
 import java.util.Set;
 
 /** Applies app-specific overrides to the fully substituted angular.json template. */
-public final class AngularBuildConfiguration
-{
+public final class AngularBuildConfiguration {
     private static final JsonMapper JSON = JsonMapper.builder()
             .enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION)
             .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
@@ -24,8 +23,7 @@ public final class AngularBuildConfiguration
 
     private AngularBuildConfiguration() {}
 
-    public static String apply(String template, Class<?> appClass)
-    {
+    public static String apply(String template, Class<?> appClass) {
         NgApp app = appClass.getAnnotation(NgApp.class);
         if (app == null) return template;
         JsonNode root = JSON.readTree(AngularApplicationToolchain.workspace(template, appClass));
@@ -35,19 +33,15 @@ public final class AngularBuildConfiguration
         return JSON.writerWithDefaultPrettyPrinter().writeValueAsString(root);
     }
 
-    private static void apply(ObjectNode target, NgBuildConfiguration config, Class<?> appClass, String environment)
-    {
+    private static void apply(ObjectNode target, NgBuildConfiguration config, Class<?> appClass, String environment) {
         String context = "@NgApp " + appClass.getName() + "." + environment;
-        if (!config.inheritBudgets() || config.budgets().length > 0)
-        {
+        if (!config.inheritBudgets() || config.budgets().length > 0) {
             var budgets = JSON.createArrayNode();
-            if (config.inheritBudgets() && target.has("budgets"))
-            {
+            if (config.inheritBudgets() && target.has("budgets")) {
                 for (JsonNode budget : target.get("budgets")) budgets.add(budget);
             }
             Set<String> keys = new HashSet<>();
-            for (NgBudget budget : config.budgets())
-            {
+            for (NgBudget budget : config.budgets()) {
                 String key = budget.type().value() + ":" + budget.name();
                 if (!keys.add(key)) throw new IllegalArgumentException(context + ": duplicate budget " + key);
                 if (budget.type() == NgBudget.Type.BUNDLE && budget.name().isBlank())
@@ -63,12 +57,10 @@ public final class AngularBuildConfiguration
                 put(value, "warning", budget.warning());
                 put(value, "error", budget.error());
                 int match = -1;
-                for (int i = 0; i < budgets.size(); i++)
-                {
+                for (int i = 0; i < budgets.size(); i++) {
                     JsonNode existing = budgets.get(i);
                     if (budget.type().value().equals(existing.path("type").asString())
-                            && budget.name().equals(existing.path("name").asString("")))
-                    {
+                            && budget.name().equals(existing.path("name").asString(""))) {
                         match = i;
                         break;
                     }
@@ -84,48 +76,38 @@ public final class AngularBuildConfiguration
         if (config.outputHashing() != NgBuildConfiguration.OutputHashing.DEFAULT)
             target.put("outputHashing", config.outputHashing().name().toLowerCase(Locale.ROOT));
         JsonNode overrides;
-        try
-        {
+        try {
             overrides = JSON.readTree(config.optionsJson());
-        }
-        catch (JacksonException e)
-        {
+        } catch (JacksonException e) {
             throw new IllegalArgumentException(context + ": optionsJson must be a valid JSON object", e);
         }
         merge(target, object(overrides, context + ".optionsJson"));
     }
 
-    private static ObjectNode object(JsonNode node, String context)
-    {
+    private static ObjectNode object(JsonNode node, String context) {
         if (node instanceof ObjectNode result) return result;
         throw new IllegalArgumentException(context + " must be a JSON object");
     }
 
-    private static void put(ObjectNode target, String key, String value)
-    {
+    private static void put(ObjectNode target, String key, String value) {
         if (!value.isEmpty()) target.put(key, value);
     }
 
-    private static void put(ObjectNode target, String key, NgBuildConfiguration.BooleanOption value)
-    {
+    private static void put(ObjectNode target, String key, NgBuildConfiguration.BooleanOption value) {
         if (value != NgBuildConfiguration.BooleanOption.DEFAULT)
             target.put(key, value == NgBuildConfiguration.BooleanOption.TRUE);
     }
 
-    private static void merge(ObjectNode target, ObjectNode overrides)
-    {
-        for (var entry : overrides.properties())
-        {
+    private static void merge(ObjectNode target, ObjectNode overrides) {
+        for (var entry : overrides.properties()) {
             String key = entry.getKey();
             JsonNode value = entry.getValue();
             if (value.isNull()) target.remove(key);
-            else if (value instanceof ObjectNode object)
-            {
+            else if (value instanceof ObjectNode object) {
                 ObjectNode child = target.get(key) instanceof ObjectNode existing ? existing : JSON.createObjectNode();
                 merge(child, object);
                 target.set(key, child);
-            }
-            else target.set(key, value);
+            } else target.set(key, value);
         }
     }
 }

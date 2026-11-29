@@ -11,13 +11,10 @@ import java.util.List;
 import static com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.*;
 import static com.fasterxml.jackson.annotation.JsonInclude.Include.*;
 
-@JsonAutoDetect(fieldVisibility = ANY,
-        getterVisibility = NONE,
-        setterVisibility = NONE)
+@JsonAutoDetect(fieldVisibility = ANY, getterVisibility = NONE, setterVisibility = NONE)
 @JsonInclude(NON_NULL)
 @JsonIgnoreProperties(ignoreUnknown = true)
-public class DefinedRoute<J extends DefinedRoute<J>> implements IJsonRepresentation<J>
-{
+public class DefinedRoute<J extends DefinedRoute<J>> implements IJsonRepresentation<J> {
     private String path;
 
     private String componentName;
@@ -37,26 +34,22 @@ public class DefinedRoute<J extends DefinedRoute<J>> implements IJsonRepresentat
     @JsonIgnore
     private String lazyImportPath;
 
-    public boolean isLazy()
-    {
+    public boolean isLazy() {
         return lazy;
     }
 
     @SuppressWarnings("unchecked")
-    public J setLazy(boolean lazy)
-    {
+    public J setLazy(boolean lazy) {
         this.lazy = lazy;
         return (J) this;
     }
 
-    public String getLazyImportPath()
-    {
+    public String getLazyImportPath() {
         return lazyImportPath;
     }
 
     @SuppressWarnings("unchecked")
-    public J setLazyImportPath(String lazyImportPath)
-    {
+    public J setLazyImportPath(String lazyImportPath) {
         this.lazyImportPath = lazyImportPath;
         return (J) this;
     }
@@ -67,35 +60,29 @@ public class DefinedRoute<J extends DefinedRoute<J>> implements IJsonRepresentat
     @JsonRawValue
     @JsonProperty("loadComponent")
     @JsonInclude(NON_NULL)
-    public String getLoadComponent()
-    {
-        if (!isRenderComponent() || !lazy || lazyImportPath == null || componentName == null)
-        {
+    public String getLoadComponent() {
+        if (!isRenderComponent() || !lazy || lazyImportPath == null || componentName == null) {
             return null;
         }
         return "() => import('" + lazyImportPath + "').then(m => m." + componentName + ")";
     }
 
-    public String getRedirectTo()
-    {
+    public String getRedirectTo() {
         return redirectTo;
     }
 
     @SuppressWarnings("unchecked")
-    public J setRedirectTo(String redirectTo)
-    {
+    public J setRedirectTo(String redirectTo) {
         this.redirectTo = redirectTo;
         return (J) this;
     }
 
-    public String getPathMatch()
-    {
+    public String getPathMatch() {
         return pathMatch;
     }
 
     @SuppressWarnings("unchecked")
-    public J setPathMatch(String pathMatch)
-    {
+    public J setPathMatch(String pathMatch) {
         this.pathMatch = pathMatch;
         return (J) this;
     }
@@ -106,94 +93,77 @@ public class DefinedRoute<J extends DefinedRoute<J>> implements IJsonRepresentat
     @JsonInclude(NON_EMPTY)
     private List<DefinedRoute<?>> children;
 
-    public List<DefinedRoute<?>> getChildren()
-    {
-        if (children == null)
-        {
+    public List<DefinedRoute<?>> getChildren() {
+        if (children == null) {
             children = new ArrayList<>();
         }
         return children;
     }
 
     @SuppressWarnings("unchecked")
-    public J addChild(J route)
-    {
+    public J addChild(J route) {
         getChildren().add(route);
         return (J) this;
     }
 
-    public String getPath()
-    {
+    public String getPath() {
         return path;
     }
 
     @SuppressWarnings("unchecked")
-    public @org.jspecify.annotations.NonNull J setPath(String path)
-    {
+    public @org.jspecify.annotations.NonNull J setPath(String path) {
         this.path = path;
         return (J) this;
     }
 
     @JsonRawValue
     @JsonProperty("component")
-    public String getComponentName()
-    {
-        if (isRenderComponent() && getLoadComponent() == null)
-        {
+    public String getComponentName() {
+        if (isRenderComponent() && getLoadComponent() == null) {
             return componentName;
-        }
-        else
-        {
+        } else {
             return null;
         }
     }
 
     @SuppressWarnings("unchecked")
-    public @org.jspecify.annotations.NonNull J setComponentName(String componentName)
-    {
+    public @org.jspecify.annotations.NonNull J setComponentName(String componentName) {
         this.componentName = componentName;
         return (J) this;
     }
 
-    public Class<? extends IComponent<?>> getComponent()
-    {
+    public Class<? extends IComponent<?>> getComponent() {
         return component;
     }
 
     @SuppressWarnings("unchecked")
-    public @org.jspecify.annotations.NonNull J setComponent(Class<? extends IComponent<?>> component)
-    {
+    public @org.jspecify.annotations.NonNull J setComponent(Class<? extends IComponent<?>> component) {
         this.component = component;
         return (J) this;
     }
 
-    public boolean isRenderComponent()
-    {
+    public boolean isRenderComponent() {
         return renderComponent;
     }
 
     @SuppressWarnings("unchecked")
-    public J setRenderComponent(boolean renderComponent)
-    {
+    public J setRenderComponent(boolean renderComponent) {
         this.renderComponent = renderComponent;
         return (J) this;
     }
 
     @SuppressWarnings("unchecked")
-    public J setChildren(List<DefinedRoute<?>> children)
-    {
+    public J setChildren(List<DefinedRoute<?>> children) {
         this.children = children;
         return (J) this;
     }
 
-    public String getOutlet()
-    {
+    public String getOutlet() {
         return outlet;
     }
 
     @SuppressWarnings("unchecked")
-    public J setOutlet(String outlet)
-    {
+    public J setOutlet(String outlet) {
         this.outlet = outlet;
         return (J) this;
     }

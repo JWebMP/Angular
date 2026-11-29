@@ -1,4 +1,5 @@
 package com.jwebmp.core.base.angular.services.compiler;
+
 import com.guicedee.client.IGuiceContext;
 import com.jwebmp.core.base.angular.ProductDetail;
 import com.jwebmp.core.base.angular.client.annotations.angular.NgApp;
@@ -17,30 +18,29 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.file.Path;
 import static org.junit.jupiter.api.Assertions.*;
-public class TypeScriptCompilerTest
-{
+
+public class TypeScriptCompilerTest {
     private TypeScriptCodeGenerator codeGenerator;
     private TypeScriptFileManager fileManager;
     private INgApp<?> app;
+
     @TempDir
     Path tempDir;
     // Mock app class with NgApp annotation for testing
     @NgApp(value = "test-app", bootComponent = ProductDetail.class)
-    public static class TestApp extends NGApplication<TestApp>
-    {
-        public TestApp()
-        {
+    public static class TestApp extends NGApplication<TestApp> {
+        public TestApp() {
             super();
         }
     }
+
     @BeforeAll
-    public static void initGuice()
-    {
+    public static void initGuice() {
         IGuiceContext.instance().inject();
     }
+
     @BeforeEach
-    public void setup()
-    {
+    public void setup() {
         app = IGuiceContext.get(TestApp.class);
         assertNotNull(app, "Compiler test app must be available");
         IComponent.getCurrentAppFile().set(tempDir.toFile());
@@ -50,8 +50,7 @@ public class TypeScriptCompilerTest
     }
 
     @Test
-    public void testProductDetailComponent() throws IOException
-    {
+    public void testProductDetailComponent() throws IOException {
         // Create the ProductDetail component through Guice so @Inject methods are called
         ProductDetail productDetail = IGuiceContext.get(ProductDetail.class);
         IComponent.app.set(app);
@@ -69,15 +68,17 @@ public class TypeScriptCompilerTest
         assertTrue(generatedTs.contains("export class ProductDetail"), "Should contain the class declaration");
         // Verify it contains import statements (the key fix)
         assertTrue(generatedTs.contains("import"), "Should contain import statements");
-        assertTrue(generatedTs.contains("import {Component} from '@angular/core';"), "Should import Component from @angular/core");
+        assertTrue(
+                generatedTs.contains("import {Component} from '@angular/core';"),
+                "Should import Component from @angular/core");
         // Write the component to a file
         File file = fileManager.writeComponentToFile(productDetail, true);
         assertNotNull(file, "Component file should not be null");
         assertTrue(file.exists(), "Component file was not created");
     }
+
     @Test
-    public void testOnClickListenerDirective() throws IOException
-    {
+    public void testOnClickListenerDirective() throws IOException {
         // Create the OnClickListenerDirective through Guice
         OnClickListenerDirective directive = IGuiceContext.get(OnClickListenerDirective.class);
         IComponent.app.set(app);
@@ -91,10 +92,13 @@ public class TypeScriptCompilerTest
         assertFalse(generatedTs.isEmpty(), "Generated TypeScript should not be empty");
         // Verify it contains import statements
         assertTrue(generatedTs.contains("import"), "Should contain import statements");
-        assertTrue(generatedTs.contains("import { Directive } from '@angular/core';"), "Should import Directive from @angular/core");
+        assertTrue(
+                generatedTs.contains("import { Directive } from '@angular/core';"),
+                "Should import Directive from @angular/core");
         assertTrue(generatedTs.contains("@Directive("), "Should contain @Directive decorator");
         assertTrue(generatedTs.contains("selector:'[clickClassName]'"), "Should contain the selector");
-        assertTrue(generatedTs.contains("export class OnClickListenerDirective"), "Should contain the class declaration");
+        assertTrue(
+                generatedTs.contains("export class OnClickListenerDirective"), "Should contain the class declaration");
         // Write the directive to a file
         File file = fileManager.writeComponentToFile(directive, true);
         assertNotNull(file, "Directive file should not be null");

@@ -17,38 +17,39 @@ import java.util.*;
 
 /** Discovers and merges app-selected library dictionaries using the existing ClassGraph scan. */
 @Log4j2
-public final class AngularTranslationConfiguration
-{
+public final class AngularTranslationConfiguration {
     private static final String ROOT = "META-INF/jwebmp/i18n/";
-    private static final JsonMapper JSON = JsonMapper.builder().enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION).build();
+    private static final JsonMapper JSON = JsonMapper.builder()
+            .enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION)
+            .build();
 
     private AngularTranslationConfiguration() {}
 
-    public static NgTranslations configuration(Class<?> appClass)
-    {
+    public static NgTranslations configuration(Class<?> appClass) {
         NgTranslations result = appClass.getAnnotation(NgTranslations.class);
         NgApp app = appClass.getAnnotation(NgApp.class);
         return result != null || app == null ? result : app.bootComponent().getAnnotation(NgTranslations.class);
     }
 
     record Entry(String language, String namespace, int priority, String origin, Map<String, String> values) {}
+
     record Owner(int priority, String origin) {}
+
     record Generated(Map<String, Object> config, Map<String, Map<String, String>> bundles, boolean messageFormat) {}
 
-    static Generated collect(Class<?> appClass, ScanResult scan) throws IOException
-    {
+    static Generated collect(Class<?> appClass, ScanResult scan) throws IOException {
         NgTranslations annotation = configuration(appClass);
         if (annotation == null) return null;
         Set<String> languages = new TreeSet<>();
         languages.add(language(annotation.defaultLanguage()));
         for (String value : annotation.supportedLanguages()) languages.add(language(value));
-        if (annotation.timeoutMs() <= 0) throw new IllegalArgumentException("NgTranslations.timeoutMs must be positive");
+        if (annotation.timeoutMs() <= 0)
+            throw new IllegalArgumentException("NgTranslations.timeoutMs must be positive");
         Set<String> selected = new TreeSet<>();
         for (String value : annotation.namespaces()) selected.add(namespace(value));
         Set<String> namespaces = new TreeSet<>(selected);
         List<Entry> entries = new ArrayList<>();
-        for (Resource resource : scan.getResourcesMatchingWildcard(ROOT + "*/*.json"))
-        {
+        for (Resource resource : scan.getResourcesMatchingWildcard(ROOT + "*/*.json")) {
             String relative = resource.getPath().substring(ROOT.length());
             String[] parts = relative.split("/");
             if (parts.length != 2) continue;
@@ -61,29 +62,37 @@ public final class AngularTranslationConfiguration
         }
         List<NgTranslationSource> sources = new ArrayList<>();
         NgApp app = appClass.getAnnotation(NgApp.class);
-        if (app != null) sources.addAll(Arrays.asList(app.bootComponent().getAnnotationsByType(NgTranslationSource.class)));
+        if (app != null)
+            sources.addAll(Arrays.asList(app.bootComponent().getAnnotationsByType(NgTranslationSource.class)));
         sources.addAll(Arrays.asList(appClass.getAnnotationsByType(NgTranslationSource.class)));
         List<Map<String, Object>> urls = new ArrayList<>();
-        for (NgTranslationSource source : sources)
-        {
+        for (NgTranslationSource source : sources) {
             String scope = namespace(source.namespace());
             namespaces.add(scope);
             if (source.resource().isBlank() == source.url().isBlank())
-                throw new IllegalArgumentException("Translation source must specify exactly one resource or URL: " + scope);
-            if (!source.url().isBlank())
-            {
-                if (!source.url().contains("{language}")) throw new IllegalArgumentException("Translation URL requires {language}: " + source.url());
-                urls.add(Map.of("namespace", scope, "url", source.url(), "priority", source.priority(), "optional", source.optional()));
+                throw new IllegalArgumentException(
+                        "Translation source must specify exactly one resource or URL: " + scope);
+            if (!source.url().isBlank()) {
+                if (!source.url().contains("{language}"))
+                    throw new IllegalArgumentException("Translation URL requires {language}: " + source.url());
+                urls.add(Map.of(
+                        "namespace",
+                        scope,
+                        "url",
+                        source.url(),
+                        "priority",
+                        source.priority(),
+                        "optional",
+                        source.optional()));
                 continue;
             }
             String directory = source.resource().replaceAll("/+$", "");
-            if (!directory.matches("[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*") || Arrays.asList(directory.split("/")).contains(".."))
+            if (!directory.matches("[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*")
+                    || Arrays.asList(directory.split("/")).contains(".."))
                 throw new IllegalArgumentException("Invalid translation resource directory: " + directory);
             boolean found = false;
-            for (String lang : languages)
-            {
-                for (Resource resource : scan.getResourcesWithPath(directory + "/" + lang + ".json"))
-                {
+            for (String lang : languages) {
+                for (Resource resource : scan.getResourcesWithPath(directory + "/" + lang + ".json")) {
                     found = true;
                     entries.add(read(resource, lang, scope, source.priority()));
                 }
@@ -92,18 +101,18 @@ public final class AngularTranslationConfiguration
         }
         entries.sort(Comparator.comparingInt(Entry::priority).thenComparing(Entry::origin));
         Map<String, Map<String, String>> bundles = new TreeMap<>();
-        for (String lang : languages)
-        {
+        for (String lang : languages) {
             Map<String, String> values = new TreeMap<>();
             Map<String, Owner> owners = new HashMap<>();
-            for (Entry entry : entries)
-            {
+            for (Entry entry : entries) {
                 if (!entry.language().equals(lang)) continue;
-                for (var item : entry.values().entrySet())
-                {
+                for (var item : entry.values().entrySet()) {
                     Owner owner = owners.get(item.getKey());
-                    if (owner != null && owner.priority() == entry.priority() && !values.get(item.getKey()).equals(item.getValue()))
-                        throw new IllegalArgumentException("Conflicting translation " + lang + ":" + item.getKey() + " in " + owner.origin() + " and " + entry.origin());
+                    if (owner != null
+                            && owner.priority() == entry.priority()
+                            && !values.get(item.getKey()).equals(item.getValue()))
+                        throw new IllegalArgumentException("Conflicting translation " + lang + ":" + item.getKey()
+                                + " in " + owner.origin() + " and " + entry.origin());
                     values.put(item.getKey(), item.getValue());
                     owners.put(item.getKey(), new Owner(entry.priority(), entry.origin()));
                 }
@@ -111,7 +120,8 @@ public final class AngularTranslationConfiguration
             bundles.put(lang, values);
         }
         urls.sort(Comparator.<Map<String, Object>>comparingInt(item -> (Integer) item.get("priority"))
-                .thenComparing(item -> item.get("namespace").toString()).thenComparing(item -> item.get("url").toString()));
+                .thenComparing(item -> item.get("namespace").toString())
+                .thenComparing(item -> item.get("url").toString()));
         Map<String, Object> config = new TreeMap<>();
         config.put("defaultLanguage", annotation.defaultLanguage());
         config.put("languages", languages);
@@ -122,13 +132,11 @@ public final class AngularTranslationConfiguration
         return new Generated(config, bundles, annotation.messageFormat());
     }
 
-    private static Entry read(Resource resource, String language, String namespace, int priority) throws IOException
-    {
+    private static Entry read(Resource resource, String language, String namespace, int priority) throws IOException {
         String origin = resource.getURI().toString();
-        try (var stream = resource.open(); var parser = JSON.createParser(stream))
-        {
-            if (parser.nextToken() == null)
-            {
+        try (var stream = resource.open();
+                var parser = JSON.createParser(stream)) {
+            if (parser.nextToken() == null) {
                 log.warn("Empty translation dictionary {}; treating it as an empty object", origin);
                 return new Entry(language, namespace, priority, origin, Map.of());
             }
@@ -136,48 +144,42 @@ public final class AngularTranslationConfiguration
             Map<String, String> values = new TreeMap<>();
             flatten(dictionary, namespace, values);
             return new Entry(language, namespace, priority, origin, values);
-        }
-        catch (RuntimeException error)
-        {
-            throw new IllegalArgumentException("Invalid translation dictionary " + origin + ": " + error.getMessage(), error);
+        } catch (RuntimeException error) {
+            throw new IllegalArgumentException(
+                    "Invalid translation dictionary " + origin + ": " + error.getMessage(), error);
         }
     }
 
-    private static void flatten(Object value, String path, Map<String, String> result)
-    {
-        if (value instanceof String text)
-        {
-            if (result.putIfAbsent(path, text) != null) throw new IllegalArgumentException("Duplicate translation key: " + path);
-        }
-        else if (value instanceof Map<?, ?> map)
-        {
-            for (var item : map.entrySet())
-            {
+    private static void flatten(Object value, String path, Map<String, String> result) {
+        if (value instanceof String text) {
+            if (result.putIfAbsent(path, text) != null)
+                throw new IllegalArgumentException("Duplicate translation key: " + path);
+        } else if (value instanceof Map<?, ?> map) {
+            for (var item : map.entrySet()) {
                 String key = item.getKey().toString();
                 for (String part : key.split("\\.", -1))
-                    if (part.isEmpty() || Set.of("__proto__", "constructor", "prototype").contains(part))
+                    if (part.isEmpty()
+                            || Set.of("__proto__", "constructor", "prototype").contains(part))
                         throw new IllegalArgumentException("Invalid translation key: " + key);
                 flatten(item.getValue(), path + "." + key, result);
             }
-        }
-        else throw new IllegalArgumentException("Expected translation object or string at " + path);
+        } else throw new IllegalArgumentException("Expected translation object or string at " + path);
     }
 
-    private static String language(String value)
-    {
-        if (!value.matches("[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*")) throw new IllegalArgumentException("Invalid translation language: " + value);
+    private static String language(String value) {
+        if (!value.matches("[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*"))
+            throw new IllegalArgumentException("Invalid translation language: " + value);
         return value;
     }
 
-    private static String namespace(String value)
-    {
-        if (!value.matches("[A-Za-z][A-Za-z0-9_-]*") || Set.of("constructor", "prototype").contains(value))
+    private static String namespace(String value) {
+        if (!value.matches("[A-Za-z][A-Za-z0-9_-]*")
+                || Set.of("constructor", "prototype").contains(value))
             throw new IllegalArgumentException("Invalid translation namespace: " + value);
         return value;
     }
 
-    static void write(Generated generated, Path publicDirectory) throws IOException
-    {
+    static void write(Generated generated, Path publicDirectory) throws IOException {
         Path directory = publicDirectory.resolve("i18n/jwebmp");
         Files.createDirectories(directory);
         for (var bundle : generated.bundles().entrySet())
@@ -189,12 +191,19 @@ public final class AngularTranslationConfiguration
         Files.writeString(directory.resolve("manifest.json"), JSON.writeValueAsString(manifest));
     }
 
-    static void append(Generated generated, Class<? extends INgApp<?>> appClass, StringBuilder imports, StringBuilder providers)
-    {
+    static void append(
+            Generated generated, Class<? extends INgApp<?>> appClass, StringBuilder imports, StringBuilder providers) {
         if (generated == null) return;
-        String relative = AppUtils.getAppSrcPath(appClass).toPath().relativize(AppUtils.getFile(appClass, TranslationService.class, ".ts").toPath())
-                .toString().replace('\\', '/').replaceAll("\\.ts$", "");
-        imports.append("import {TranslationService} from './").append(relative).append("';\n")
+        String relative = AppUtils.getAppSrcPath(appClass)
+                .toPath()
+                .relativize(AppUtils.getFile(appClass, TranslationService.class, ".ts")
+                        .toPath())
+                .toString()
+                .replace('\\', '/')
+                .replaceAll("\\.ts$", "");
+        imports.append("import {TranslationService} from './")
+                .append(relative)
+                .append("';\n")
                 .append("import {inject as jwebmpInject, provideAppInitializer} from '@angular/core';\n")
                 .append("import {provideHttpClient, withInterceptorsFromDi} from '@angular/common/http';\n")
                 .append("import {provideTransloco} from '@jsverse/transloco';\n");
@@ -203,10 +212,10 @@ public final class AngularTranslationConfiguration
         engine.put("availableLangs", generated.config().get("languages"));
         engine.put("reRenderOnLangChange", true);
         // JWebMP publishes already-merged fallback dictionaries; Transloco must not initiate a separate loader.
-        String value = "{provide: 'JWEBMP_TRANSLATIONS', useValue: " + JSON.writeValueAsString(generated.config()) + "},\n"
-                + "provideHttpClient(withInterceptorsFromDi()),\nprovideTransloco({config: " + JSON.writeValueAsString(engine) + "}),\n";
-        if (generated.messageFormat())
-        {
+        String value = "{provide: 'JWEBMP_TRANSLATIONS', useValue: " + JSON.writeValueAsString(generated.config())
+                + "},\n" + "provideHttpClient(withInterceptorsFromDi()),\nprovideTransloco({config: "
+                + JSON.writeValueAsString(engine) + "}),\n";
+        if (generated.messageFormat()) {
             imports.append(messageFormatTranspiler());
             value += "{provide: TRANSLOCO_TRANSPILER, useFactory: () => new JWebMPMessageFormatTranspiler()},\n";
         }
@@ -216,8 +225,7 @@ public final class AngularTranslationConfiguration
     }
 
     /** Interpret ICU messages as data; runtime JavaScript compilation is forbidden by strict CSP. */
-    static String messageFormatTranspiler()
-    {
+    static String messageFormatTranspiler() {
         return """
                 import {DefaultTranspiler, TRANSLOCO_TRANSPILER, TranspileParams} from '@jsverse/transloco';
                 import {IntlMessageFormat} from 'intl-messageformat';

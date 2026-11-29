@@ -32,15 +32,12 @@ import static com.guicedee.modules.services.jsonrepresentation.ObjectBinderKeys.
 import static com.jwebmp.core.base.angular.client.services.interfaces.AnnotationUtils.getNgComponentReference;
 import static com.jwebmp.core.base.angular.client.services.interfaces.AnnotationUtils.getTsFilename;
 
-
 @NgImportReference(value = "RouterModule, ParamMap,Router", reference = "@angular/router")
 @NgImportReference(value = "Routes", reference = "@angular/router")
-
 @NgBootModuleImport("RoutingModule")
 @TsDependency(value = "@angular/router", version = "^22.0.0")
-
 @NgModule
-//So the initial load sets the app
+// So the initial load sets the app
 @Singleton
 @Log4j2
 public class AngularRoutingModule implements INgModule<AngularRoutingModule> {
@@ -60,8 +57,7 @@ public class AngularRoutingModule implements INgModule<AngularRoutingModule> {
     public static List<DefinedRoute<?>> getRoutes(Class<INgApp<?>> app) {
         if (routes.isEmpty()) {
             try {
-                new AngularRoutingModule().setApp(app)
-                        .buildRoutes();
+                new AngularRoutingModule().setApp(app).buildRoutes();
             } catch (Throwable T) {
                 log.error("Failed to build Angular routing module routes", T);
             }
@@ -79,12 +75,14 @@ public class AngularRoutingModule implements INgModule<AngularRoutingModule> {
             return Set.of("RouterModule.forRoot(routes)");
         } else {
             try {
-                return Set.of("RouterModule.forRoot(routes," + tools.jackson.databind.json.JsonMapper.builder()
-                        .configure(tools.jackson.core.json.JsonWriteFeature.QUOTE_PROPERTY_NAMES, false)
-                        .configure(tools.jackson.databind.cfg.EnumFeature.READ_ENUMS_USING_TO_STRING, true)
-                        .configure(tools.jackson.databind.cfg.EnumFeature.WRITE_ENUMS_USING_TO_STRING, true)
-                        .build()
-                        .writeValueAsString(options) + ")");
+                return Set.of("RouterModule.forRoot(routes,"
+                        + tools.jackson.databind.json.JsonMapper.builder()
+                                .configure(tools.jackson.core.json.JsonWriteFeature.QUOTE_PROPERTY_NAMES, false)
+                                .configure(tools.jackson.databind.cfg.EnumFeature.READ_ENUMS_USING_TO_STRING, true)
+                                .configure(tools.jackson.databind.cfg.EnumFeature.WRITE_ENUMS_USING_TO_STRING, true)
+                                .build()
+                                .writeValueAsString(options)
+                        + ")");
             } catch (JacksonException e) {
                 throw new RuntimeException(e);
             }
@@ -155,21 +153,20 @@ public class AngularRoutingModule implements INgModule<AngularRoutingModule> {
         definedRoutesList = new ArrayList<>();
         final Class<?> finalBootComponentClass = bootComponentClass;
         routableClasses.stream()
-                .sorted(Comparator.comparingInt(type -> type.getAnnotation(NgRoutable.class).sortOrder()))
+                .sorted(Comparator.comparingInt(
+                        type -> type.getAnnotation(NgRoutable.class).sortOrder()))
                 .forEach(a -> {
-                            Class<? extends INgComponent<?>> aClass = (Class<? extends INgComponent<?>>) a;
-                            var component = IGuiceContext.get(aClass);
-                            var nApp = IGuiceContext.get(this.app);
-                            nApp.getRoutes()
-                                    .add((IComponentHierarchyBase<?, ?>) component);
-                            NgRoutable annotation = aClass.getAnnotation(NgRoutable.class);
-                            if (annotation != null) {
-                                if (annotation.parent().length == 0) {
-                                    baseRoutes.put(aClass, annotation.path());
-                                }
-                            }
+                    Class<? extends INgComponent<?>> aClass = (Class<? extends INgComponent<?>>) a;
+                    var component = IGuiceContext.get(aClass);
+                    var nApp = IGuiceContext.get(this.app);
+                    nApp.getRoutes().add((IComponentHierarchyBase<?, ?>) component);
+                    NgRoutable annotation = aClass.getAnnotation(NgRoutable.class);
+                    if (annotation != null) {
+                        if (annotation.parent().length == 0) {
+                            baseRoutes.put(aClass, annotation.path());
                         }
-                );
+                    }
+                });
         baseRoutes.forEach((aClass, aName) -> {
             // Boot component with an empty path should NOT be a routed component —
             // it is the app shell. Convert it to a redirect-only route to avoid
@@ -189,7 +186,9 @@ public class AngularRoutingModule implements INgModule<AngularRoutingModule> {
                                 .filter(e -> !e.getKey().equals(aClass))
                                 .filter(e -> !Strings.isNullOrEmpty(e.getValue()))
                                 .filter(e -> e.getKey().getAnnotation(NgRoutable.class) != null
-                                        && e.getKey().getAnnotation(NgRoutable.class).isDefault())
+                                        && e.getKey()
+                                                .getAnnotation(NgRoutable.class)
+                                                .isDefault())
                                 .map(Map.Entry::getValue)
                                 .findFirst()
                                 .orElse(null);
@@ -213,8 +212,10 @@ public class AngularRoutingModule implements INgModule<AngularRoutingModule> {
                     }
                     definedRoutesList.add(redirect);
                     routes.add(redirect);
-                    log.debug("Boot component [{}] converted to redirect route: '' -> '{}'",
-                            aClass.getSimpleName(), redirect.getRedirectTo());
+                    log.debug(
+                            "Boot component [{}] converted to redirect route: '' -> '{}'",
+                            aClass.getSimpleName(),
+                            redirect.getRedirectTo());
                     return;
                 }
             }
@@ -266,9 +267,10 @@ public class AngularRoutingModule implements INgModule<AngularRoutingModule> {
      */
     private void resolveLazyImports(List<DefinedRoute<?>> definedRoutes) {
         for (DefinedRoute<?> definedRoute : definedRoutes) {
-            if (definedRoute.isLazy() && definedRoute.getComponent() != null && definedRoute.getLazyImportPath() == null) {
-                putRelativeLinkInMap(getClass(), getNgComponentReference(definedRoute.getComponent()))
-                        .stream()
+            if (definedRoute.isLazy()
+                    && definedRoute.getComponent() != null
+                    && definedRoute.getLazyImportPath() == null) {
+                putRelativeLinkInMap(getClass(), getNgComponentReference(definedRoute.getComponent())).stream()
                         .findFirst()
                         .ifPresent(reference -> definedRoute.setLazyImportPath(reference.reference()));
             }
@@ -276,7 +278,8 @@ public class AngularRoutingModule implements INgModule<AngularRoutingModule> {
         }
     }
 
-    private List<NgImportReference> buildRoutePathwayImports(DefinedRoute<?> definedRoute, List<NgImportReference> out) {
+    private List<NgImportReference> buildRoutePathwayImports(
+            DefinedRoute<?> definedRoute, List<NgImportReference> out) {
         for (DefinedRoute<?> child : definedRoute.getChildren()) {
             if (child.getComponent() != null) {
                 out.addAll(addImportToMap(child));
@@ -287,9 +290,11 @@ public class AngularRoutingModule implements INgModule<AngularRoutingModule> {
         return out;
     }
 
-    private void buildRoutePathway(DefinedRoute parentRoute,
-                                   Class<? extends IComponent<?>> aClass, boolean first,
-                                   List<Class<?>> routableClasses) {
+    private void buildRoutePathway(
+            DefinedRoute parentRoute,
+            Class<? extends IComponent<?>> aClass,
+            boolean first,
+            List<Class<?>> routableClasses) {
         DefinedRoute<?> innerDr = getDefinedRoute(aClass);
         if (!first) {
             parentRoute.addChild(innerDr);
@@ -298,7 +303,8 @@ public class AngularRoutingModule implements INgModule<AngularRoutingModule> {
         }
 
         first = false;
-        for (Class<? extends IComponent<?>> componentsWithParentClass : componentsWithParentClass(aClass, routableClasses)) {
+        for (Class<? extends IComponent<?>> componentsWithParentClass :
+                componentsWithParentClass(aClass, routableClasses)) {
             buildRoutePathway(innerDr, componentsWithParentClass, first, routableClasses);
         }
     }
@@ -333,24 +339,21 @@ public class AngularRoutingModule implements INgModule<AngularRoutingModule> {
     }
 
     static <K, V> Map<K, V> filterByValue(Map<K, V> map, Predicate<V> predicate) {
-        return map.entrySet()
-                .stream()
+        return map.entrySet().stream()
                 .filter(entry -> predicate.test(entry.getValue()))
                 .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
     }
 
-
     @Override
     public String renderBeforeClass() {
-        //render the const class
+        // render the const class
         ObjectMapper om = IGuiceContext.get(DefaultObjectMapper);
         try {
             if (definedRoutesList == null) {
                 buildRoutes();
             }
             resolveLazyImports(definedRoutesList);
-            String routesOutput = om.writerWithDefaultPrettyPrinter()
-                    .writeValueAsString(definedRoutesList);
+            String routesOutput = om.writerWithDefaultPrettyPrinter().writeValueAsString(definedRoutesList);
             routesOutput = "export const routes: Routes = " + routesOutput + ";\n";
             return routesOutput;
         } catch (JacksonException e) {
@@ -359,9 +362,8 @@ public class AngularRoutingModule implements INgModule<AngularRoutingModule> {
         return "";
     }
 
-    public static <T extends IComponentHTMLAttributeBase<?, ?>> T applyRoute(T component,
-                                                                             String pathRoute,
-                                                                             String variablePath) {
+    public static <T extends IComponentHTMLAttributeBase<?, ?>> T applyRoute(
+            T component, String pathRoute, String variablePath) {
         if (pathRoute.startsWith("'")) {
             pathRoute = pathRoute.substring(1);
         }
@@ -369,46 +371,47 @@ public class AngularRoutingModule implements INgModule<AngularRoutingModule> {
             pathRoute = pathRoute.substring(0, pathRoute.length() - 1);
         }
 
-        component.addAttribute("[routerLink]", "['" + pathRoute + "'" + (Strings.isNullOrEmpty(variablePath) ? "" : "," +
-                variablePath) + "]");
+        component.addAttribute(
+                "[routerLink]",
+                "['" + pathRoute + "'" + (Strings.isNullOrEmpty(variablePath) ? "" : "," + variablePath) + "]");
 
-        component.asHierarchyBase()
+        component
+                .asHierarchyBase()
                 .addConfiguration(AnnotationUtils.getNgImportReference("RouterModule", "@angular/router"));
-        component.asHierarchyBase()
-                .addConfiguration(AnnotationUtils.getNgImportModule("RouterModule"));
+        component.asHierarchyBase().addConfiguration(AnnotationUtils.getNgImportModule("RouterModule"));
         return component;
     }
 
     public static void applyRequired(IComponentHierarchyBase<?, ?> component) {
 
-        component.asHierarchyBase()
+        component
+                .asHierarchyBase()
                 .addConfiguration(AnnotationUtils.getNgImportReference("RouterModule", "@angular/router"));
-        component.asHierarchyBase()
-                .addConfiguration(AnnotationUtils.getNgImportModule("RouterModule"));
+        component.asHierarchyBase().addConfiguration(AnnotationUtils.getNgImportModule("RouterModule"));
     }
 
-    public static <T extends IComponentHTMLAttributeBase<?, ?>> T applyRoute(T component,
-                                                                             Class<? extends INgComponent<?>> pathRoute) {
+    public static <T extends IComponentHTMLAttributeBase<?, ?>> T applyRoute(
+            T component, Class<? extends INgComponent<?>> pathRoute) {
         applyRoute(component, pathRoute, "");
 
-        component.asHierarchyBase()
+        component
+                .asHierarchyBase()
                 .addConfiguration(AnnotationUtils.getNgImportReference("RouterModule", "@angular/router"));
-        component.asHierarchyBase()
-                .addConfiguration(AnnotationUtils.getNgImportModule("RouterModule"));
+        component.asHierarchyBase().addConfiguration(AnnotationUtils.getNgImportModule("RouterModule"));
         return component;
     }
 
-    public static <T extends IComponentHTMLAttributeBase<?, ?>> T applyRoute(T component,
-                                                                             Class<? extends INgComponent<?>> pathRoute,
-                                                                             String variablePath) {
-        component.addAttribute("[routerLink]", "['" + pathRoute.getAnnotation(NgRoutable.class)
-                .path() + "'" + (Strings.isNullOrEmpty(variablePath) ? "" : "," +
-                variablePath) + "]");
+    public static <T extends IComponentHTMLAttributeBase<?, ?>> T applyRoute(
+            T component, Class<? extends INgComponent<?>> pathRoute, String variablePath) {
+        component.addAttribute(
+                "[routerLink]",
+                "['" + pathRoute.getAnnotation(NgRoutable.class).path() + "'"
+                        + (Strings.isNullOrEmpty(variablePath) ? "" : "," + variablePath) + "]");
 
-        component.asHierarchyBase()
+        component
+                .asHierarchyBase()
                 .addConfiguration(AnnotationUtils.getNgImportReference("RouterModule", "@angular/router"));
-        component.asHierarchyBase()
-                .addConfiguration(AnnotationUtils.getNgImportModule("RouterModule"));
+        component.asHierarchyBase().addConfiguration(AnnotationUtils.getNgImportModule("RouterModule"));
         return component;
     }
 }

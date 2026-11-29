@@ -33,7 +33,10 @@ public final class AngularTsProcessingConfig {
             Boolean value = readFlag();
             cached = value;
             if (Boolean.FALSE.equals(value)) {
-                log.info("Angular TypeScript processing is DISABLED (set {} system property or {} env var to true to enable)", SYS_PROP, ENV_VAR);
+                log.info(
+                        "Angular TypeScript processing is DISABLED (set {} system property or {} env var to true to enable)",
+                        SYS_PROP,
+                        ENV_VAR);
             } else {
                 log.info("Angular TypeScript processing is ENABLED via configuration");
             }

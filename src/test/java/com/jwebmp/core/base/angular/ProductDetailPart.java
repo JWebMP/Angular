@@ -9,11 +9,8 @@ import com.jwebmp.core.base.html.*;
 import static com.jwebmp.core.base.angular.modules.services.angular.AngularRoutingModule.applyRoute;
 
 @NgComponent(value = "product-detail-part")
-public class ProductDetailPart extends DivSimple<ProductDetailPart>
-        implements INgComponent<ProductDetailPart>
-{
-    public ProductDetailPart()
-    {
+public class ProductDetailPart extends DivSimple<ProductDetailPart> implements INgComponent<ProductDetailPart> {
+    public ProductDetailPart() {
         add("Product Detail Section");
 
         Button child_a = new Button<>().setText("Child A");

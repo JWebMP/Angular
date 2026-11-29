@@ -12,11 +12,8 @@ import com.jwebmp.core.base.html.DivSimple;
 @NgComponent("test-provider-consumer")
 @NgComponentReference(TestParentProvider.class)
 public class TestProviderConsumerComponent extends DivSimple<TestProviderConsumerComponent>
-        implements INgComponent<TestProviderConsumerComponent>
-{
-    public TestProviderConsumerComponent()
-    {
+        implements INgComponent<TestProviderConsumerComponent> {
+    public TestProviderConsumerComponent() {
         add("Provider consumer component");
     }
 }
-

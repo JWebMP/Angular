@@ -1,5 +1,3 @@
 package npm;
 
-public class NPMResourceLocator
-{
-}
+public class NPMResourceLocator {}

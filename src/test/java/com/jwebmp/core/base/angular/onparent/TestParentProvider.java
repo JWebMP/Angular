@@ -28,7 +28,4 @@ import com.jwebmp.core.base.angular.client.services.interfaces.INgProvider;
 @NgConstructorParameter(value = "private http: HttpClient", onParent = false, onSelf = true)
 @NgConstructorParameter(value = "private providerParam: TestParentProvider", onParent = true, onSelf = false)
 @NgSignal(value = "false", type = "boolean", referenceName = "providerReady", onParent = true, onSelf = false)
-public class TestParentProvider implements INgProvider<TestParentProvider>
-{
-}
-
+public class TestParentProvider implements INgProvider<TestParentProvider> {}

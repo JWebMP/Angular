@@ -28,7 +28,10 @@ import com.jwebmp.core.base.angular.client.services.interfaces.INgDataType;
 @NgImportProvider(value = "AllAnnotationsService", onParent = true, onSelf = false)
 
 // ─── Fields ────────────────────────────────────────────────────────────────────
-@NgField(value = "allAnnotations: AllAnnotationsDataType = inject(AllAnnotationsDataType);", onParent = true, onSelf = false)
+@NgField(
+        value = "allAnnotations: AllAnnotationsDataType = inject(AllAnnotationsDataType);",
+        onParent = true,
+        onSelf = false)
 @NgField(value = "private selfOnlyField: string = 'self';", onParent = false, onSelf = true)
 
 // ─── Global Fields ─────────────────────────────────────────────────────────────
@@ -78,13 +81,9 @@ import com.jwebmp.core.base.angular.client.services.interfaces.INgDataType;
 
 // ─── Lifecycle: AfterContentChecked ────────────────────────────────────────────
 @NgAfterContentChecked(value = "console.log('parent afterContentChecked');", onParent = true, onSelf = false)
-
-public class AllAnnotationsDataType implements INgDataType<AllAnnotationsDataType>
-{
+public class AllAnnotationsDataType implements INgDataType<AllAnnotationsDataType> {
     @Override
-    public String renderBeforeClass()
-    {
+    public String renderBeforeClass() {
         return "@Injectable({ providedIn: 'root' })\n";
     }
 }
-

@@ -26,38 +26,30 @@ import java.util.List;
 @NgComponent("test-component")
 @NgField("field1 : any;")
 @NgField("field2 : any;")
-
 @NgConstructorParameter("param1 : string")
 @NgConstructorParameter("param2 : string")
 @NgConstructorParameter("param3 : string")
-
 @NgInterface("OnInit")
 @NgOnInit("console.log('init')")
-
 @NgAfterViewInit("console.log('after view init')")
 @NgAfterViewChecked("console.log('after view checked')")
 @NgAfterContentInit("console.log('after content init')")
 @NgAfterContentChecked("console.log('after content checked')")
-
 @NgOnDestroy("console.log('on destroy')")
-
 @NgComponentReference(EventBusService.class)
 @NgComponentReference(EventBusListenerDirective.class)
-
 @NgInput("testInput")
 @NgInput(value = "testInput2", type = string.class, mandatory = true)
 @NgOutput("testOutput")
-public class ComponentRenderingTest extends DivSimple<ComponentRenderingTest> implements INgComponent<ComponentRenderingTest>
-{
-    public ComponentRenderingTest()
-    {
+public class ComponentRenderingTest extends DivSimple<ComponentRenderingTest>
+        implements INgComponent<ComponentRenderingTest> {
+    public ComponentRenderingTest() {
         add(new ComponentTestNormalChild());
         add(new ComponentTestTypeChild());
     }
 
     @Override
-    public List<String> methods()
-    {
+    public List<String> methods() {
         return List.of("""
                 test2()
                 {
@@ -67,8 +59,7 @@ public class ComponentRenderingTest extends DivSimple<ComponentRenderingTest> im
     }
 
     @Override
-    public List<String> componentMethods()
-    {
+    public List<String> componentMethods() {
         return List.of("""
                 test3()
                 {
@@ -78,51 +69,42 @@ public class ComponentRenderingTest extends DivSimple<ComponentRenderingTest> im
     }
 
     @Override
-    public List<String> fields()
-    {
+    public List<String> fields() {
         return List.of("field3 : any");
     }
 
     @Override
-    public List<String> constructorParameters()
-    {
+    public List<String> constructorParameters() {
         return List.of("param4 : string");
     }
 
     @Override
-    public List<String> onInit()
-    {
+    public List<String> onInit() {
         return List.of("console.log('init2')");
     }
 
     @Override
-    public List<String> afterViewInit()
-    {
+    public List<String> afterViewInit() {
         return List.of("console.log('after view init2')");
     }
 
     @Override
-    public List<String> afterViewChecked()
-    {
+    public List<String> afterViewChecked() {
         return List.of("console.log('after view checked2')");
     }
 
-
     @Override
-    public List<String> afterContentInit()
-    {
+    public List<String> afterContentInit() {
         return List.of("console.log('after content init2')");
     }
 
     @Override
-    public List<String> afterContentChecked()
-    {
+    public List<String> afterContentChecked() {
         return List.of("console.log('after content checked2')");
     }
 
     @Override
-    public List<String> onDestroy()
-    {
+    public List<String> onDestroy() {
         return List.of("console.log('on destroy2')");
     }
 }

@@ -3,10 +3,8 @@ package com.jwebmp.core.base.angular.services;
 import com.jwebmp.core.base.angular.client.services.interfaces.AnnotationUtils;
 import com.jwebmp.core.base.html.DivSimple;
 
-public class RouterOutlet<J extends RouterOutlet<J>> extends DivSimple<J>
-{
-    public RouterOutlet()
-    {
+public class RouterOutlet<J extends RouterOutlet<J>> extends DivSimple<J> {
+    public RouterOutlet() {
         setRenderIDAttribute(false);
         setTag("router-outlet");
         addConfiguration(AnnotationUtils.getNgImportReference("RouterOutlet", "@angular/router"));
@@ -18,11 +16,9 @@ public class RouterOutlet<J extends RouterOutlet<J>> extends DivSimple<J>
      *
      * @param name the outlet name that routes target via {@code outlet: 'name'} in their route config
      */
-    public RouterOutlet(String name)
-    {
+    public RouterOutlet(String name) {
         this();
-        if (name != null && !name.isBlank())
-        {
+        if (name != null && !name.isBlank()) {
             addAttribute("name", name);
         }
     }

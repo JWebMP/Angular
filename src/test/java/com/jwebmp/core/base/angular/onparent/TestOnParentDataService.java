@@ -19,12 +19,9 @@ import com.jwebmp.core.base.angular.client.services.interfaces.INgDataService;
         fetchFromService(): void {
             this.dataServiceRef.data.subscribe();
         }""", onParent = true, onSelf = false)
-public class TestOnParentDataService implements INgDataService<TestOnParentDataService>
-{
+public class TestOnParentDataService implements INgDataService<TestOnParentDataService> {
     @Override
-    public DynamicData getData(AjaxCall<?> call, AjaxResponse<?> response)
-    {
+    public DynamicData getData(AjaxCall<?> call, AjaxResponse<?> response) {
         return new DynamicData();
     }
 }
-

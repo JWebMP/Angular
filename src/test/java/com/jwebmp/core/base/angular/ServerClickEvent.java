@@ -9,24 +9,20 @@ import com.jwebmp.core.base.interfaces.IComponentHierarchyBase;
 import com.jwebmp.core.events.click.ClickAdapter;
 import io.smallrye.mutiny.Uni;
 
-public class ServerClickEvent extends ClickAdapter<ServerClickEvent>
-{
-    public ServerClickEvent()
-    {
-    }
+public class ServerClickEvent extends ClickAdapter<ServerClickEvent> {
+    public ServerClickEvent() {}
 
-    public ServerClickEvent(IComponentHierarchyBase<?, ?> component)
-    {
+    public ServerClickEvent(IComponentHierarchyBase<?, ?> component) {
         super(component);
     }
 
     @Override
-    public Uni<Void> onClick(AjaxCall<?> call, AjaxResponse<?> response)
-    {
+    public Uni<Void> onClick(AjaxCall<?> call, AjaxResponse<?> response) {
         response.addReaction(new AjaxResponseReaction<>("/products", ReactionType.RedirectUrl));
-        response.addDataResponse("updateDataComponent", new DynamicData().addData(new DataComponentData().setName("Data from another event!")));// new DataComponentData().setName("This was updated from an event!"));
-        return Uni.createFrom()
-                  .voidItem();
+        response.addDataResponse(
+                "updateDataComponent",
+                new DynamicData().addData(new DataComponentData().setName("Data from another event!"))); // new
+                                                                                                         // DataComponentData().setName("This was updated from an event!"));
+        return Uni.createFrom().voidItem();
     }
-
 }

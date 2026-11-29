@@ -11,11 +11,9 @@ import com.jwebmp.core.base.html.*;
 @NgComponent("data-component")
 @NgComponentReference(value = AngularFormDataProvider.class)
 public class AngularDataComponent extends DivSimple<AngularDataComponent>
-		implements INgComponent<AngularDataComponent>
-{
-	@Inject
-	void initialize()
-	{
-		add("Name ? : {{data.appData.name}}");
-	}
+        implements INgComponent<AngularDataComponent> {
+    @Inject
+    void initialize() {
+        add("Name ? : {{data.appData.name}}");
+    }
 }

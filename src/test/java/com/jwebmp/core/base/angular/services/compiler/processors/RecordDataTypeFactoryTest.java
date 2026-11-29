@@ -12,8 +12,13 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class RecordDataTypeFactoryTest {
     @NgDataType
-    public record ProfileData(String id, int count, boolean active, List<String> roles,
-                              Map<String, String> attributes, Optional<String> alias)
+    public record ProfileData(
+            String id,
+            int count,
+            boolean active,
+            List<String> roles,
+            Map<String, String> attributes,
+            Optional<String> alias)
             implements INgDataType<ProfileData> {
         public ProfileData {
             roles = List.copyOf(roles);

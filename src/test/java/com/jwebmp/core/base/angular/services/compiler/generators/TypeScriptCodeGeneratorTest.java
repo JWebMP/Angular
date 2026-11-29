@@ -57,7 +57,8 @@ public class TypeScriptCodeGeneratorTest {
             Assertions.assertTrue(typeScript.contains("selector:'product-detail'"));
             Assertions.assertTrue(typeScript.contains("export class ProductDetail"));
 
-            System.out.println("[DEBUG_LOG] Generated TypeScript for component " + component.getClass().getSimpleName() + ":");
+            System.out.println("[DEBUG_LOG] Generated TypeScript for component "
+                    + component.getClass().getSimpleName() + ":");
             System.out.println("[DEBUG_LOG] " + typeScript);
 
             // Test the cache by generating again
@@ -95,7 +96,8 @@ public class TypeScriptCodeGeneratorTest {
             Assertions.assertTrue(typeScript.toString().contains("@Component("));
             Assertions.assertTrue(typeScript.toString().contains("selector:'product-detail'"));
 
-            System.out.println("[DEBUG_LOG] Rendered TypeScript for component " + component.getClass().getSimpleName() + ":");
+            System.out.println("[DEBUG_LOG] Rendered TypeScript for component "
+                    + component.getClass().getSimpleName() + ":");
             System.out.println("[DEBUG_LOG] " + typeScript);
         } else {
             System.out.println("[DEBUG_LOG] No component found. Skipping test.");
@@ -121,7 +123,8 @@ public class TypeScriptCodeGeneratorTest {
             Assertions.assertNotNull(typeScript);
             Assertions.assertTrue(typeScript.length() > 0);
 
-            System.out.println("[DEBUG_LOG] Rendered TypeScript for directive " + directive.getClass().getSimpleName() + ":");
+            System.out.println("[DEBUG_LOG] Rendered TypeScript for directive "
+                    + directive.getClass().getSimpleName() + ":");
             System.out.println("[DEBUG_LOG] " + typeScript);
         } else {
             System.out.println("[DEBUG_LOG] No directive found. Skipping test.");
@@ -147,7 +150,8 @@ public class TypeScriptCodeGeneratorTest {
             Assertions.assertNotNull(typeScript);
             Assertions.assertTrue(typeScript.length() > 0);
 
-            System.out.println("[DEBUG_LOG] Rendered TypeScript for service " + service.getClass().getSimpleName() + ":");
+            System.out.println("[DEBUG_LOG] Rendered TypeScript for service "
+                    + service.getClass().getSimpleName() + ":");
             System.out.println("[DEBUG_LOG] " + typeScript);
         } else {
             System.out.println("[DEBUG_LOG] No service found. Skipping test.");
@@ -173,7 +177,8 @@ public class TypeScriptCodeGeneratorTest {
             Assertions.assertNotNull(typeScript);
             Assertions.assertTrue(typeScript.length() > 0);
 
-            System.out.println("[DEBUG_LOG] Rendered TypeScript for data type " + dataType.getClass().getSimpleName() + ":");
+            System.out.println("[DEBUG_LOG] Rendered TypeScript for data type "
+                    + dataType.getClass().getSimpleName() + ":");
             System.out.println("[DEBUG_LOG] " + typeScript);
         } else {
             System.out.println("[DEBUG_LOG] No data type found. Skipping test.");
@@ -199,7 +204,8 @@ public class TypeScriptCodeGeneratorTest {
             Assertions.assertNotNull(typeScript);
             Assertions.assertTrue(typeScript.length() > 0);
 
-            System.out.println("[DEBUG_LOG] Rendered TypeScript for module " + module.getClass().getSimpleName() + ":");
+            System.out.println("[DEBUG_LOG] Rendered TypeScript for module "
+                    + module.getClass().getSimpleName() + ":");
             System.out.println("[DEBUG_LOG] " + typeScript);
         } else {
             System.out.println("[DEBUG_LOG] No module found. Skipping test.");
@@ -225,7 +231,8 @@ public class TypeScriptCodeGeneratorTest {
             Assertions.assertNotNull(typeScript);
             Assertions.assertTrue(typeScript.length() > 0);
 
-            System.out.println("[DEBUG_LOG] Rendered TypeScript for provider " + provider.getClass().getSimpleName() + ":");
+            System.out.println("[DEBUG_LOG] Rendered TypeScript for provider "
+                    + provider.getClass().getSimpleName() + ":");
             System.out.println("[DEBUG_LOG] " + typeScript);
         } else {
             System.out.println("[DEBUG_LOG] No provider found. Skipping test.");
@@ -251,7 +258,8 @@ public class TypeScriptCodeGeneratorTest {
             Assertions.assertNotNull(typeScript);
             Assertions.assertTrue(typeScript.length() > 0);
 
-            System.out.println("[DEBUG_LOG] Rendered TypeScript for service provider " + serviceProvider.getClass().getSimpleName() + ":");
+            System.out.println("[DEBUG_LOG] Rendered TypeScript for service provider "
+                    + serviceProvider.getClass().getSimpleName() + ":");
             System.out.println("[DEBUG_LOG] " + typeScript);
         } else {
             System.out.println("[DEBUG_LOG] No service provider found. Skipping test.");
@@ -274,11 +282,13 @@ public class TypeScriptCodeGeneratorTest {
         Assertions.assertNotNull(typeScript);
         Assertions.assertTrue(typeScript.length() > 0);
 
-        System.out.println("[DEBUG_LOG] Rendered TypeScript for app " + testApp.getClass().getSimpleName() + ":");
+        System.out.println(
+                "[DEBUG_LOG] Rendered TypeScript for app " + testApp.getClass().getSimpleName() + ":");
         System.out.println("[DEBUG_LOG] " + typeScript);
 
         // Verify it contains expected content
-        Assertions.assertTrue(typeScript.toString().contains("import {bootstrapApplication} from '@angular/platform-browser'"));
+        Assertions.assertTrue(
+                typeScript.toString().contains("import {bootstrapApplication} from '@angular/platform-browser'"));
         Assertions.assertTrue(typeScript.toString().contains("import {appConfig} from './app/app.config'"));
         Assertions.assertTrue(typeScript.toString().contains("bootstrapApplication("));
     }

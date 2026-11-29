@@ -14,15 +14,23 @@ import io.vertx.ext.stomp.DefaultUnsubscribeHandler;
  * Exceptions abort bridge configuration rather than silently dropping security policy.
  */
 public interface StompServerHandlerConfigurator {
-    default boolean subscribe(ServerFrame frame) { return false; }
-    default boolean send(ServerFrame frame) { return false; }
-    default boolean unsubscribe(ServerFrame frame) { return false; }
+    default boolean subscribe(ServerFrame frame) {
+        return false;
+    }
+
+    default boolean send(ServerFrame frame) {
+        return false;
+    }
+
+    default boolean unsubscribe(ServerFrame frame) {
+        return false;
+    }
 
     /** Composed by the bridge owner without exposing mutable connection hooks to policies. */
-    default void closed(StompServerConnection connection) { }
+    default void closed(StompServerConnection connection) {}
 
-    static void configureAll(Vertx vertx, StompServerHandler handler,
-                             java.util.List<StompServerHandlerConfigurator> policies) {
+    static void configureAll(
+            Vertx vertx, StompServerHandler handler, java.util.List<StompServerHandlerConfigurator> policies) {
         var ingress = new com.jwebmp.core.base.angular.implementations.OwnerLocalCommandIngress(vertx);
         var subscribe = new DefaultSubscribeHandler();
         var send = new DefaultSendHandler();

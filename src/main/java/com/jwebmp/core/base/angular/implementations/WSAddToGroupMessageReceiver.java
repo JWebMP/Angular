@@ -1,6 +1,5 @@
 package com.jwebmp.core.base.angular.implementations;
 
-
 import com.guicedee.client.services.websocket.IGuicedWebSocket;
 import com.guicedee.client.services.websocket.WebSocketMessageReceiver;
 import com.guicedee.client.services.websocket.IWebSocketMessageReceiver;
@@ -14,40 +13,30 @@ import java.util.logging.Level;
 import static com.guicedee.client.IGuiceContext.get;
 
 @Log
-public class WSAddToGroupMessageReceiver
-        implements IWebSocketMessageReceiver<Void, WSAddToGroupMessageReceiver>
-{
+public class WSAddToGroupMessageReceiver implements IWebSocketMessageReceiver<Void, WSAddToGroupMessageReceiver> {
     @Override
-    public Uni<Void> receiveMessage(WebSocketMessageReceiver<?> message) throws SecurityException
-    {
+    public Uni<Void> receiveMessage(WebSocketMessageReceiver<?> message) throws SecurityException {
         return Uni.createFrom()
-                  .item(message)
-                  .onItem()
-                  .invoke(mr -> {
-                      try
-                      {
-                          Object val = mr.getData()
-                                         .get("groupName");
-                          String group = val != null ? val.toString() : null;
-                          if (group != null && !group.isEmpty())
-                          {
-                              get(IGuicedWebSocket.class).addToGroup(group);
-                          }
-                      }
-                      catch (Exception e)
-                      {
-                          WSAddToGroupMessageReceiver.log.log(Level.WARNING, "Unable to add to web socket group", e);
-                      }
-                  })
-                  .replaceWithVoid();
+                .item(message)
+                .onItem()
+                .invoke(mr -> {
+                    try {
+                        Object val = mr.getData().get("groupName");
+                        String group = val != null ? val.toString() : null;
+                        if (group != null && !group.isEmpty()) {
+                            get(IGuicedWebSocket.class).addToGroup(group);
+                        }
+                    } catch (Exception e) {
+                        WSAddToGroupMessageReceiver.log.log(Level.WARNING, "Unable to add to web socket group", e);
+                    }
+                })
+                .replaceWithVoid();
     }
 
     @Override
-    public Set<String> messageNames()
-    {
+    public Set<String> messageNames() {
         Set<String> messageNames = new HashSet<>();
         messageNames.add("AddToWebSocketGroup");
         return messageNames;
     }
-
 }

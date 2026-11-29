@@ -14,27 +14,19 @@ import io.smallrye.mutiny.Uni;
 @NgComponent("cmp-test-me")
 @NgField("notOnParent : any;")
 @NgField(value = "onMyParent : any;", onParent = true, onSelf = false)
-
 @NgInput(value = "parentInputTest", attributeReference = "childField1")
 @NgInput(value = "parentInputTest2", attributeReference = "childField2", mandatory = true)
-
 public class ComponentTestTypeChild extends DivSimple<ComponentTestTypeChild>
-        implements INgComponent<ComponentTestTypeChild>
-{
-    public ComponentTestTypeChild()
-    {
+        implements INgComponent<ComponentTestTypeChild> {
+    public ComponentTestTypeChild() {
         add("Test Child");
         add(new Paragraph<>("Test Event Click").addEvent(new TestClickAdapter()));
     }
 
-    public static class TestClickAdapter extends ClickAdapter<TestClickAdapter>
-    {
+    public static class TestClickAdapter extends ClickAdapter<TestClickAdapter> {
         @Override
-        public Uni<Void> onClick(AjaxCall<?> call, AjaxResponse<?> response)
-        {
-            return Uni.createFrom()
-                      .voidItem();
+        public Uni<Void> onClick(AjaxCall<?> call, AjaxResponse<?> response) {
+            return Uni.createFrom().voidItem();
         }
     }
-
 }

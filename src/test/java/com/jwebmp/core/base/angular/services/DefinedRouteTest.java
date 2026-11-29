@@ -5,14 +5,13 @@ import tools.jackson.databind.json.JsonMapper;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-class DefinedRouteTest
-{
+class DefinedRouteTest {
     private final JsonMapper mapper = JsonMapper.builder().build();
 
     @Test
-    void eagerRouteRendersComponentReference() throws Exception
-    {
-        DefinedRoute<?> route = new DefinedRoute<>().setPath("profile")
+    void eagerRouteRendersComponentReference() throws Exception {
+        DefinedRoute<?> route = new DefinedRoute<>()
+                .setPath("profile")
                 .setComponentName("ProfilePage")
                 .setRenderComponent(true);
         String json = mapper.writeValueAsString(route);
@@ -21,22 +20,25 @@ class DefinedRouteTest
     }
 
     @Test
-    void lazyRouteRendersDynamicImportInsteadOfComponent() throws Exception
-    {
-        DefinedRoute<?> route = new DefinedRoute<>().setPath("profile")
+    void lazyRouteRendersDynamicImportInsteadOfComponent() throws Exception {
+        DefinedRoute<?> route = new DefinedRoute<>()
+                .setPath("profile")
                 .setComponentName("ProfilePage")
                 .setRenderComponent(true)
                 .setLazy(true)
                 .setLazyImportPath("../../pages/ProfilePage/ProfilePage");
         String json = mapper.writeValueAsString(route);
-        assertTrue(json.contains("\"loadComponent\":() => import('../../pages/ProfilePage/ProfilePage').then(m => m.ProfilePage)"), json);
+        assertTrue(
+                json.contains(
+                        "\"loadComponent\":() => import('../../pages/ProfilePage/ProfilePage').then(m => m.ProfilePage)"),
+                json);
         assertFalse(json.contains("\"component\""), json);
     }
 
     @Test
-    void lazyRouteWithoutResolvedPathFallsBackToEager() throws Exception
-    {
-        DefinedRoute<?> route = new DefinedRoute<>().setPath("profile")
+    void lazyRouteWithoutResolvedPathFallsBackToEager() throws Exception {
+        DefinedRoute<?> route = new DefinedRoute<>()
+                .setPath("profile")
                 .setComponentName("ProfilePage")
                 .setRenderComponent(true)
                 .setLazy(true);

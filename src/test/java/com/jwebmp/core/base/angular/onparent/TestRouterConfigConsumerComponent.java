@@ -9,10 +9,8 @@ import com.jwebmp.core.base.html.DivSimple;
 @NgComponent("test-router-config-consumer")
 @NgComponentReference(RouterConfig.class)
 public class TestRouterConfigConsumerComponent extends DivSimple<TestRouterConfigConsumerComponent>
-        implements INgComponent<TestRouterConfigConsumerComponent>
-{
-    public TestRouterConfigConsumerComponent()
-    {
+        implements INgComponent<TestRouterConfigConsumerComponent> {
+    public TestRouterConfigConsumerComponent() {
         add("Router config consumer component content");
     }
 }

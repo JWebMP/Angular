@@ -8,11 +8,9 @@ import com.jwebmp.core.base.angular.client.services.interfaces.*;
 
 @NgDataTypeReference(value = DataComponentData.class)
 @NgDataService("updateDataComponent")
-public class AngularFormDataService implements INgDataService<AngularFormDataService>
-{
-	@Override
-	public DynamicData getData(AjaxCall<?> call, AjaxResponse<?> response)
-	{
-		return new DynamicData().addData(new DataComponentData().setName("Name was set and sent!"));
-	}
+public class AngularFormDataService implements INgDataService<AngularFormDataService> {
+    @Override
+    public DynamicData getData(AjaxCall<?> call, AjaxResponse<?> response) {
+        return new DynamicData().addData(new DataComponentData().setName("Name was set and sent!"));
+    }
 }

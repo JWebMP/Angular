@@ -96,7 +96,8 @@ public class ComponentProcessorTest {
                 File file = result.get(component);
                 Assertions.assertNotNull(file);
                 Assertions.assertTrue(file.exists());
-                System.out.println("[DEBUG_LOG] Component " + component.getClass().getSimpleName() + " was processed to file: " + file.getAbsolutePath());
+                System.out.println("[DEBUG_LOG] Component "
+                        + component.getClass().getSimpleName() + " was processed to file: " + file.getAbsolutePath());
             }
         } else {
             System.out.println("[DEBUG_LOG] No components found to process. Skipping test.");
@@ -133,12 +134,14 @@ public class ComponentProcessorTest {
 
         // Get the package filter
         var packageFilter = componentProcessor.getPackageFilter();
-        
+
         // Test the package filter with different packages
         Assertions.assertTrue(packageFilter.test(INgComponent.class), "Package filter should accept JWebMP classes");
         Assertions.assertTrue(packageFilter.test(IGuiceContext.class), "Package filter should accept Guiced classes");
         Assertions.assertTrue(packageFilter.test(testApp.getClass()), "Package filter should accept app classes");
-        Assertions.assertFalse(packageFilter.test(String.class), "Package filter should reject non-JWebMP, non-GuicedEE, non-app classes");
+        Assertions.assertFalse(
+                packageFilter.test(String.class),
+                "Package filter should reject non-JWebMP, non-GuicedEE, non-app classes");
     }
 
     @Test
@@ -152,27 +155,32 @@ public class ComponentProcessorTest {
 
         // Get the package filter for ClassInfo
         var packageFilterClassInfo = componentProcessor.getPackageFilterClassInfo();
-        
+
         // Find class infos to test with
         ClassInfo jwebmpClassInfo = findClassInfoOfType(INgComponent.class);
         ClassInfo guicedeeClassInfo = findClassInfoOfType(IGuiceContext.class);
         ClassInfo appClassInfo = findClassInfoOfType(testApp.getClass());
         ClassInfo javaClassInfo = findClassInfoOfType(String.class);
-        
+
         if (jwebmpClassInfo != null) {
-            Assertions.assertTrue(packageFilterClassInfo.test(jwebmpClassInfo), "Package filter should accept JWebMP class infos");
+            Assertions.assertTrue(
+                    packageFilterClassInfo.test(jwebmpClassInfo), "Package filter should accept JWebMP class infos");
         }
-        
+
         if (guicedeeClassInfo != null) {
-            Assertions.assertTrue(packageFilterClassInfo.test(guicedeeClassInfo), "Package filter should accept Guiced class infos");
+            Assertions.assertTrue(
+                    packageFilterClassInfo.test(guicedeeClassInfo), "Package filter should accept Guiced class infos");
         }
-        
+
         if (appClassInfo != null) {
-            Assertions.assertTrue(packageFilterClassInfo.test(appClassInfo), "Package filter should accept app class infos");
+            Assertions.assertTrue(
+                    packageFilterClassInfo.test(appClassInfo), "Package filter should accept app class infos");
         }
-        
+
         if (javaClassInfo != null) {
-            Assertions.assertFalse(packageFilterClassInfo.test(javaClassInfo), "Package filter should reject non-JWebMP, non-GuicedEE, non-app class infos");
+            Assertions.assertFalse(
+                    packageFilterClassInfo.test(javaClassInfo),
+                    "Package filter should reject non-JWebMP, non-GuicedEE, non-app class infos");
         }
     }
 
@@ -181,28 +189,30 @@ public class ComponentProcessorTest {
      */
     private <T extends IComponent<?>> void testProcessComponentsOfType(Class<T> componentType, String typeName) {
         System.out.println("[DEBUG_LOG] Testing processing " + typeName + " components");
-        
+
         // Process components of the specified type
         Map<IComponent<?>, File> result = componentProcessor.processComponentsOfType(componentType, false);
-        
+
         // Verify the result is not null
         Assertions.assertNotNull(result);
         System.out.println("[DEBUG_LOG] Processed " + result.size() + " " + typeName + " components");
-        
+
         // Verify each component was processed
         for (Map.Entry<IComponent<?>, File> entry : result.entrySet()) {
             IComponent<?> component = entry.getKey();
             File file = entry.getValue();
             Assertions.assertNotNull(file);
             Assertions.assertTrue(file.exists());
-            System.out.println("[DEBUG_LOG] " + typeName + " " + component.getClass().getSimpleName() + " was processed to file: " + file.getAbsolutePath());
+            System.out.println("[DEBUG_LOG] " + typeName + " "
+                    + component.getClass().getSimpleName() + " was processed to file: " + file.getAbsolutePath());
         }
     }
 
     /**
      * Helper method to add a component of a specific type to a list if available
      */
-    private <T extends IComponent<?>> void addComponentIfAvailable(List<IComponent<?>> components, Class<T> componentType) {
+    private <T extends IComponent<?>> void addComponentIfAvailable(
+            List<IComponent<?>> components, Class<T> componentType) {
         T component = findComponentOfType(componentType);
         if (component != null) {
             components.add(component);

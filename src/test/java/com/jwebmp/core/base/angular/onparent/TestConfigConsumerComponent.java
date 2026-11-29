@@ -12,11 +12,8 @@ import com.jwebmp.core.base.html.DivSimple;
 @NgComponent("test-config-consumer")
 @NgComponentReference(TestAppConfig.class)
 public class TestConfigConsumerComponent extends DivSimple<TestConfigConsumerComponent>
-        implements INgComponent<TestConfigConsumerComponent>
-{
-    public TestConfigConsumerComponent()
-    {
+        implements INgComponent<TestConfigConsumerComponent> {
+    public TestConfigConsumerComponent() {
         add("Config consumer component content");
     }
 }
-

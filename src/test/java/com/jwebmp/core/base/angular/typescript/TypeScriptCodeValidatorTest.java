@@ -35,11 +35,13 @@ public class TypeScriptCodeValidatorTest {
         System.out.println("[DEBUG_LOG] Set currentAppFile to: " + tempAppDir.getAbsolutePath());
 
         // Find a test app to use
-        for (io.github.classgraph.ClassInfo classInfo : IGuiceContext.instance().getScanResult().getAllClasses()) {
+        for (io.github.classgraph.ClassInfo classInfo :
+                IGuiceContext.instance().getScanResult().getAllClasses()) {
             try {
                 Class<?> aClass = ClassLoading.loadClass(classInfo);
-                if (INgApp.class.isAssignableFrom(aClass) && !aClass.isInterface() && 
-                    aClass.isAnnotationPresent(NgApp.class)) {
+                if (INgApp.class.isAssignableFrom(aClass)
+                        && !aClass.isInterface()
+                        && aClass.isAnnotationPresent(NgApp.class)) {
                     testApp = (INgApp<?>) IGuiceContext.get(aClass);
                     break;
                 }
@@ -49,7 +51,8 @@ public class TypeScriptCodeValidatorTest {
         }
 
         // Find a test component to use
-        for (io.github.classgraph.ClassInfo classInfo : IGuiceContext.instance().getScanResult().getAllClasses()) {
+        for (io.github.classgraph.ClassInfo classInfo :
+                IGuiceContext.instance().getScanResult().getAllClasses()) {
             try {
                 Class<?> aClass = ClassLoading.loadClass(classInfo);
                 if (INgComponent.class.isAssignableFrom(aClass) && !aClass.isInterface() && !aClass.isAnnotation()) {
@@ -76,16 +79,19 @@ public class TypeScriptCodeValidatorTest {
         }
 
         // Create a simple TypeScript code with issues to fix
-        String typeScript = "import {Component} from '@angular/core'\nimport {Component} from '@angular/core'\n\n" +
-                "@Component({\n" +
-                "  selector: 'app-test',\n" +
-                "  template: '<div>Test</div>',\n" +
-                "  styles: []\n" +
-                "})\n" +
-                "export class TestComponent {\n" +
-                "  title = 'Test'\n" + // Missing semicolon
-                "  items = [1, 2, 3,]\n" + // Trailing comma
-                "  obj = {a: 1, b: 2,}\n" + // Trailing comma
+        String typeScript = "import {Component} from '@angular/core'\nimport {Component} from '@angular/core'\n\n"
+                + "@Component({\n"
+                + "  selector: 'app-test',\n"
+                + "  template: '<div>Test</div>',\n"
+                + "  styles: []\n"
+                + "})\n"
+                + "export class TestComponent {\n"
+                + "  title = 'Test'\n"
+                + // Missing semicolon
+                "  items = [1, 2, 3,]\n"
+                + // Trailing comma
+                "  obj = {a: 1, b: 2,}\n"
+                + // Trailing comma
                 "}";
 
         // Validate the TypeScript using a real component
@@ -115,13 +121,12 @@ public class TypeScriptCodeValidatorTest {
         }
 
         // Create a simple TypeScript code with missing semicolons
-        String typeScript = "const a = 1\n" +
-                "let b = 2\n" +
-                "function test() {\n" +
-                "  return 3\n" +
-                "}\n" +
-                "// This is a comment\n" +
-                "const c = test()";
+        String typeScript = "const a = 1\n" + "let b = 2\n"
+                + "function test() {\n"
+                + "  return 3\n"
+                + "}\n"
+                + "// This is a comment\n"
+                + "const c = test()";
 
         // Fix missing semicolons
         String fixedTypeScript = codeValidator.fixMissingSemicolons(typeScript);
@@ -149,12 +154,11 @@ public class TypeScriptCodeValidatorTest {
         }
 
         // Create a simple TypeScript code with duplicate imports
-        String typeScript = "import {Component} from '@angular/core'\n" +
-                "import {Injectable} from '@angular/core'\n" +
-                "import {Component} from '@angular/core'\n" +
-                "import {NgModule} from '@angular/core'\n\n" +
-                "// Rest of the code\n" +
-                "export class TestComponent {}";
+        String typeScript = "import {Component} from '@angular/core'\n" + "import {Injectable} from '@angular/core'\n"
+                + "import {Component} from '@angular/core'\n"
+                + "import {NgModule} from '@angular/core'\n\n"
+                + "// Rest of the code\n"
+                + "export class TestComponent {}";
 
         // Fix duplicate imports
         String fixedTypeScript = codeValidator.fixDuplicateImports(typeScript);
@@ -181,9 +185,7 @@ public class TypeScriptCodeValidatorTest {
         }
 
         // Create a simple TypeScript code with trailing commas
-        String typeScript = "const arr = [1, 2, 3,];\n" +
-                "const obj = {a: 1, b: 2,};\n" +
-                "function test(a, b,) {}";
+        String typeScript = "const arr = [1, 2, 3,];\n" + "const obj = {a: 1, b: 2,};\n" + "function test(a, b,) {}";
 
         // Fix trailing commas
         String fixedTypeScript = codeValidator.fixTrailingCommas(typeScript);
@@ -219,7 +221,9 @@ public class TypeScriptCodeValidatorTest {
         System.out.println("[DEBUG_LOG] Formatted TypeScript:");
         System.out.println("[DEBUG_LOG] " + formattedTypeScript);
 
-        Assertions.assertEquals(typeScript, formattedTypeScript,
+        Assertions.assertEquals(
+                typeScript,
+                formattedTypeScript,
                 "Formatting must not alter generated TypeScript until a syntax-aware formatter is available");
     }
 

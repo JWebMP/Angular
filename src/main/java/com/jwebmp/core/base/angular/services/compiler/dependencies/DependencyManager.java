@@ -40,7 +40,8 @@ public class DependencyManager {
      * @param force Whether to pass --force to npm install
      */
     public void installDependencies(File appBaseDirectory, boolean force) {
-        log.info("Installing dependencies for Angular application in {} (force={})",
+        log.info(
+                "Installing dependencies for Angular application in {} (force={})",
                 appBaseDirectory.getAbsolutePath(),
                 force);
         AngularAppSetup.installDependencies(appBaseDirectory, force);
@@ -55,11 +56,8 @@ public class DependencyManager {
      * @param angularCliVersion Desired Angular CLI version (optional)
      * @param force Whether to pass --force to npm install
      */
-    public void ensureToolchain(File appBaseDirectory,
-                                boolean downloadNpm,
-                                String nodeVersion,
-                                String angularCliVersion,
-                                boolean force) {
+    public void ensureToolchain(
+            File appBaseDirectory, boolean downloadNpm, String nodeVersion, String angularCliVersion, boolean force) {
         AngularAppSetup.ensureToolchain(appBaseDirectory, downloadNpm, nodeVersion, angularCliVersion, force);
     }
 

@@ -18,8 +18,7 @@ import static com.jwebmp.core.base.angular.client.annotations.angularconfig.NgBu
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.junit.jupiter.api.Assertions.*;
 
-class AngularBuildConfigurationTest
-{
+class AngularBuildConfigurationTest {
     private static final JsonMapper JSON = JsonMapper.builder().build();
     private static final String BUILD = "/projects/JWebMP/architect/build";
     private static final String CONFIG = BUILD + "/configurations";
@@ -29,35 +28,65 @@ class AngularBuildConfigurationTest
     @NgApp(value = "defaults", bootComponent = Boot.class)
     static class Defaults {}
 
-    @NgApp(value = "custom", bootComponent = Boot.class,
-            production = @NgBuildConfiguration(
-                    budgets = @NgBudget(type = ANY_COMPONENT_STYLE, maximumWarning = "30kb", maximumError = "50kb"),
-                    optimization = TRUE, sourceMap = FALSE, extractLicenses = TRUE,
-                    outputHashing = NgBuildConfiguration.OutputHashing.BUNDLES),
-            development = @NgBuildConfiguration(
-                    budgets = @NgBudget(type = INITIAL, maximumWarning = "5mb", maximumError = "15mb"),
-                    optimization = TRUE, sourceMap = FALSE, extractLicenses = TRUE,
-                    outputHashing = NgBuildConfiguration.OutputHashing.NONE))
+    @NgApp(
+            value = "custom",
+            bootComponent = Boot.class,
+            production =
+                    @NgBuildConfiguration(
+                            budgets =
+                                    @NgBudget(
+                                            type = ANY_COMPONENT_STYLE,
+                                            maximumWarning = "30kb",
+                                            maximumError = "50kb"),
+                            optimization = TRUE,
+                            sourceMap = FALSE,
+                            extractLicenses = TRUE,
+                            outputHashing = NgBuildConfiguration.OutputHashing.BUNDLES),
+            development =
+                    @NgBuildConfiguration(
+                            budgets = @NgBudget(type = INITIAL, maximumWarning = "5mb", maximumError = "15mb"),
+                            optimization = TRUE,
+                            sourceMap = FALSE,
+                            extractLicenses = TRUE,
+                            outputHashing = NgBuildConfiguration.OutputHashing.NONE))
     static class Custom {}
 
     static class Inherited extends Custom {}
 
-    @NgApp(value = "clear", bootComponent = Boot.class,
+    @NgApp(
+            value = "clear",
+            bootComponent = Boot.class,
             production = @NgBuildConfiguration(inheritBudgets = false),
-            development = @NgBuildConfiguration(inheritBudgets = false, budgets = {
-                    @NgBudget(type = BUNDLE, name = "main", baseline = "100kb", minimumWarning = "10%",
-                            minimumError = "20%", maximumWarning = "30%", maximumError = "40%",
-                            warning = "5%", error = "10%"),
-                    @NgBudget(type = BUNDLE, name = "vendor", maximumError = "1mb")
-            }))
+            development =
+                    @NgBuildConfiguration(
+                            inheritBudgets = false,
+                            budgets = {
+                                @NgBudget(
+                                        type = BUNDLE,
+                                        name = "main",
+                                        baseline = "100kb",
+                                        minimumWarning = "10%",
+                                        minimumError = "20%",
+                                        maximumWarning = "30%",
+                                        maximumError = "40%",
+                                        warning = "5%",
+                                        error = "10%"),
+                                @NgBudget(type = BUNDLE, name = "vendor", maximumError = "1mb")
+                            }))
     static class Replace {}
 
-    @NgApp(value = "replace-production", bootComponent = Boot.class,
-            production = @NgBuildConfiguration(inheritBudgets = false,
-                    budgets = @NgBudget(type = INITIAL, maximumWarning = "3mb")))
+    @NgApp(
+            value = "replace-production",
+            bootComponent = Boot.class,
+            production =
+                    @NgBuildConfiguration(
+                            inheritBudgets = false,
+                            budgets = @NgBudget(type = INITIAL, maximumWarning = "3mb")))
     static class ReplaceProduction {}
 
-    @NgApp(value = "json", bootComponent = Boot.class,
+    @NgApp(
+            value = "json",
+            bootComponent = Boot.class,
             production = @NgBuildConfiguration(optimization = FALSE, optionsJson = """
                     {
                       "optimization": {"scripts": true, "styles": {"minify": false}},
@@ -69,45 +98,46 @@ class AngularBuildConfigurationTest
                     """))
     static class JsonOptions {}
 
-    @NgApp(value = "bad", bootComponent = Boot.class,
-            production = @NgBuildConfiguration(optionsJson = "{"))
+    @NgApp(value = "bad", bootComponent = Boot.class, production = @NgBuildConfiguration(optionsJson = "{"))
     static class InvalidJson {}
 
-    @NgApp(value = "bad", bootComponent = Boot.class,
-            development = @NgBuildConfiguration(optionsJson = "[]"))
+    @NgApp(value = "bad", bootComponent = Boot.class, development = @NgBuildConfiguration(optionsJson = "[]"))
     static class InvalidShape {}
 
-    @NgApp(value = "bad", bootComponent = Boot.class,
-            production = @NgBuildConfiguration(optionsJson = "null"))
+    @NgApp(value = "bad", bootComponent = Boot.class, production = @NgBuildConfiguration(optionsJson = "null"))
     static class NullJson {}
 
-    @NgApp(value = "bad", bootComponent = Boot.class,
-            production = @NgBuildConfiguration(optionsJson = " "))
+    @NgApp(value = "bad", bootComponent = Boot.class, production = @NgBuildConfiguration(optionsJson = " "))
     static class EmptyJson {}
 
-    @NgApp(value = "bad", bootComponent = Boot.class,
-            production = @NgBuildConfiguration(optionsJson = "{} {}"))
+    @NgApp(value = "bad", bootComponent = Boot.class, production = @NgBuildConfiguration(optionsJson = "{} {}"))
     static class TrailingJson {}
 
-    @NgApp(value = "bad", bootComponent = Boot.class,
+    @NgApp(
+            value = "bad",
+            bootComponent = Boot.class,
             production = @NgBuildConfiguration(optionsJson = "{\"sourceMap\":true,\"sourceMap\":false}"))
     static class DuplicateJson {}
 
-    @NgApp(value = "bad", bootComponent = Boot.class,
-            production = @NgBuildConfiguration(budgets = {
-                    @NgBudget(type = INITIAL, maximumError = "1mb"),
-                    @NgBudget(type = INITIAL, maximumError = "2mb")
-            }))
+    @NgApp(
+            value = "bad",
+            bootComponent = Boot.class,
+            production =
+                    @NgBuildConfiguration(
+                            budgets = {
+                                @NgBudget(type = INITIAL, maximumError = "1mb"),
+                                @NgBudget(type = INITIAL, maximumError = "2mb")
+                            }))
     static class DuplicateBudget {}
 
-    @NgApp(value = "bad", bootComponent = Boot.class,
+    @NgApp(
+            value = "bad",
+            bootComponent = Boot.class,
             production = @NgBuildConfiguration(budgets = @NgBudget(type = BUNDLE, maximumError = "1mb")))
     static class UnnamedBundle {}
 
-    private String template() throws IOException
-    {
-        try (var stream = Objects.requireNonNull(ResourceLocator.class.getResourceAsStream("angular.json")))
-        {
+    private String template() throws IOException {
+        try (var stream = Objects.requireNonNull(ResourceLocator.class.getResourceAsStream("angular.json"))) {
             return new String(stream.readAllBytes(), UTF_8)
                     .replace("/*MainTSFile*/", "\"src/main.ts\"")
                     .replace("/*BuildAssets*/", "[{\"glob\":\"**/*\",\"input\":\"public\"}]")
@@ -116,22 +146,19 @@ class AngularBuildConfigurationTest
         }
     }
 
-    private JsonNode render(Class<?> app) throws IOException
-    {
+    private JsonNode render(Class<?> app) throws IOException {
         return JSON.readTree(AngularBuildConfiguration.apply(template(), app));
     }
 
     @Test
-    void preservesTemplateDefaultsAndUnannotatedApps() throws IOException
-    {
+    void preservesTemplateDefaultsAndUnannotatedApps() throws IOException {
         String template = template();
         assertEquals(JSON.readTree(template), render(Defaults.class));
         assertEquals(template, AngularBuildConfiguration.apply(template, Object.class));
     }
 
     @Test
-    void appliesIndependentTypedOptionsWithoutChangingOtherWorkspaceSettings() throws IOException
-    {
+    void appliesIndependentTypedOptionsWithoutChangingOtherWorkspaceSettings() throws IOException {
         JsonNode root = render(Custom.class);
         JsonNode production = root.at(CONFIG + "/production");
         JsonNode development = root.at(CONFIG + "/development");
@@ -159,8 +186,7 @@ class AngularBuildConfigurationTest
     }
 
     @Test
-    void canDisableBudgetsAndUseNamedBudgetsWithAllThresholdFields() throws IOException
-    {
+    void canDisableBudgetsAndUseNamedBudgetsWithAllThresholdFields() throws IOException {
         JsonNode root = render(Replace.class);
         assertEquals(0, root.at(CONFIG + "/production/budgets").size());
         JsonNode budgets = root.at(CONFIG + "/development/budgets");
@@ -179,8 +205,7 @@ class AngularBuildConfigurationTest
     }
 
     @Test
-    void appliesJsonLastAndKeepsOtherEnvironmentUnchanged() throws IOException
-    {
+    void appliesJsonLastAndKeepsOtherEnvironmentUnchanged() throws IOException {
         JsonNode root = render(JsonOptions.class);
         JsonNode production = root.at(CONFIG + "/production");
         assertTrue(production.at("/optimization/scripts").asBoolean());
@@ -188,13 +213,14 @@ class AngularBuildConfigurationTest
         assertTrue(production.at("/sourceMap/hidden").asBoolean());
         assertFalse(production.has("outputHashing"));
         assertEquals(0, production.path("budgets").size());
-        assertEquals("legacy-library", production.at("/allowedCommonJsDependencies/0").asString());
+        assertEquals(
+                "legacy-library",
+                production.at("/allowedCommonJsDependencies/0").asString());
         assertEquals(render(Defaults.class).at(CONFIG + "/development"), root.at(CONFIG + "/development"));
     }
 
     @Test
-    void recursivelyMergesObjectsAndRemovesNestedValues() throws IOException
-    {
+    void recursivelyMergesObjectsAndRemovesNestedValues() throws IOException {
         String template = template().replace("\"outputHashing\": \"all\"", """
                 "outputHashing": "all",
                 "sourceMap": {"scripts": false, "styles": true, "vendor": true},
@@ -210,14 +236,20 @@ class AngularBuildConfigurationTest
     }
 
     @Test
-    void rejectsInvalidOverridesWithAppAndEnvironmentContext() throws IOException
-    {
+    void rejectsInvalidOverridesWithAppAndEnvironmentContext() throws IOException {
         String template = template();
-        for (Class<?> invalid : new Class<?>[] {InvalidJson.class, InvalidShape.class, TrailingJson.class,
-                DuplicateJson.class, NullJson.class, EmptyJson.class, DuplicateBudget.class, UnnamedBundle.class})
-        {
-            var error = assertThrows(IllegalArgumentException.class,
-                    () -> AngularBuildConfiguration.apply(template, invalid));
+        for (Class<?> invalid : new Class<?>[] {
+            InvalidJson.class,
+            InvalidShape.class,
+            TrailingJson.class,
+            DuplicateJson.class,
+            NullJson.class,
+            EmptyJson.class,
+            DuplicateBudget.class,
+            UnnamedBundle.class
+        }) {
+            var error = assertThrows(
+                    IllegalArgumentException.class, () -> AngularBuildConfiguration.apply(template, invalid));
             assertTrue(error.getMessage().contains(invalid.getName()), error.getMessage());
             assertTrue(error.getMessage().contains(invalid == InvalidShape.class ? "development" : "production"));
         }

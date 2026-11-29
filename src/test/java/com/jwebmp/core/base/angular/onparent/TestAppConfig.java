@@ -14,12 +14,9 @@ import com.jwebmp.core.base.angular.client.services.interfaces.INgDataType;
 @NgImportReference(value = "inject", reference = "@angular/core", onParent = true, onSelf = false)
 @NgField(value = "appConfig: TestAppConfig = inject(TestAppConfig);", onParent = true, onSelf = false)
 @NgField(value = "private configValue: string = 'default';", onParent = false, onSelf = true)
-public class TestAppConfig implements INgDataType<TestAppConfig>
-{
+public class TestAppConfig implements INgDataType<TestAppConfig> {
     @Override
-    public String renderBeforeClass()
-    {
+    public String renderBeforeClass() {
         return "@Injectable({ providedIn: 'root' })\n";
     }
 }
-

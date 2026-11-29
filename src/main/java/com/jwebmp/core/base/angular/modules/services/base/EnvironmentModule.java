@@ -12,45 +12,35 @@ import static com.guicedee.modules.services.jsonrepresentation.ObjectBinderKeys.
 
 @Singleton
 @NgDataType(value = NgDataType.DataTypeClass.Const)
-public class EnvironmentModule implements INgDataType<EnvironmentModule>
-{
+public class EnvironmentModule implements INgDataType<EnvironmentModule> {
     private EnvironmentOptions<?> environmentOptions;
 
     @Override
-    public String ofType()
-    {
+    public String ofType() {
         return " = ";
     }
 
-    public EnvironmentModule()
-    {
+    public EnvironmentModule() {
         environmentOptions = new EnvironmentOptions<>();
     }
 
     @JsonValue
-    public EnvironmentOptions<?> getEnvironmentOptions()
-    {
+    public EnvironmentOptions<?> getEnvironmentOptions() {
         return environmentOptions;
     }
 
-    public EnvironmentModule setEnvironmentOptions(EnvironmentOptions<?> environmentOptions)
-    {
+    public EnvironmentModule setEnvironmentOptions(EnvironmentOptions<?> environmentOptions) {
         this.environmentOptions = environmentOptions;
         return this;
     }
 
     @Override
-    public StringBuilder renderClassBody()
-    {
+    public StringBuilder renderClassBody() {
         StringBuilder sb = new StringBuilder();
         ObjectMapper om = IGuiceContext.get(DefaultObjectMapper);
-        try
-        {
-            sb.append(om.writerWithDefaultPrettyPrinter()
-                        .writeValueAsString(environmentOptions));
-        }
-        catch (JacksonException e)
-        {
+        try {
+            sb.append(om.writerWithDefaultPrettyPrinter().writeValueAsString(environmentOptions));
+        } catch (JacksonException e) {
             e.printStackTrace();
         }
         return sb;

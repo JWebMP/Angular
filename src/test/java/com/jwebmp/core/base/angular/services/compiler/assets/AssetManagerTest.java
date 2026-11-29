@@ -129,7 +129,7 @@ public class AssetManagerTest {
 
         // Get the app path
         File appPath = AppUtils.getAppPath((Class<? extends INgApp<?>>) testApp.getClass());
-        
+
         // Process assets, stylesheets, and scripts first
         Map<String, String> namedAssets = assetManager.processAssets();
         assetManager.processStylesheets();
@@ -139,7 +139,8 @@ public class AssetManagerTest {
         ObjectMapper om = IGuiceContext.get(DefaultObjectMapper);
 
         // Render Angular application files
-        assetManager.renderAngularApplicationFiles(appPath, (Class<? extends INgApp<?>>) testApp.getClass(), namedAssets, testApp, om);
+        assetManager.renderAngularApplicationFiles(
+                appPath, (Class<? extends INgApp<?>>) testApp.getClass(), namedAssets, testApp, om);
 
         // Verify the angular.json file was created
         File angularJsonFile = AppUtils.getAngularJsonPath((Class<? extends INgApp<?>>) testApp.getClass(), false);

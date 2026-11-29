@@ -66,7 +66,8 @@ public class TypeScriptFileManagerTest {
 
             // Verify the file path is not null
             Assertions.assertNotNull(filePath);
-            System.out.println("[DEBUG_LOG] File path for component " + component.getClass().getSimpleName() + ": " + filePath.getAbsolutePath());
+            System.out.println("[DEBUG_LOG] File path for component "
+                    + component.getClass().getSimpleName() + ": " + filePath.getAbsolutePath());
 
             // Test the cache by getting the file path again
             File cachedFilePath = fileManager.getComponentFilePath(component);
@@ -100,7 +101,8 @@ public class TypeScriptFileManagerTest {
             // Verify the file is not null and exists
             Assertions.assertNotNull(file);
             Assertions.assertTrue(file.exists());
-            System.out.println("[DEBUG_LOG] Wrote component " + component.getClass().getSimpleName() + " to file: " + file.getAbsolutePath());
+            System.out.println("[DEBUG_LOG] Wrote component "
+                    + component.getClass().getSimpleName() + " to file: " + file.getAbsolutePath());
 
             // Verify the file has content
             String content = Files.readString(file.toPath());
@@ -155,7 +157,8 @@ public class TypeScriptFileManagerTest {
                 File file = result.get(component);
                 Assertions.assertNotNull(file);
                 Assertions.assertTrue(file.exists());
-                System.out.println("[DEBUG_LOG] Component " + component.getClass().getSimpleName() + " was processed to file: " + file.getAbsolutePath());
+                System.out.println("[DEBUG_LOG] Component "
+                        + component.getClass().getSimpleName() + " was processed to file: " + file.getAbsolutePath());
             }
         } else {
             System.out.println("[DEBUG_LOG] No components found to process. Skipping test.");
@@ -165,7 +168,8 @@ public class TypeScriptFileManagerTest {
     /**
      * Helper method to add a component of a specific type to a list if available
      */
-    private <T extends IComponent<?>> void addComponentIfAvailable(List<IComponent<?>> components, Class<T> componentType) {
+    private <T extends IComponent<?>> void addComponentIfAvailable(
+            List<IComponent<?>> components, Class<T> componentType) {
         T component = findComponentOfType(componentType);
         if (component != null) {
             components.add(component);

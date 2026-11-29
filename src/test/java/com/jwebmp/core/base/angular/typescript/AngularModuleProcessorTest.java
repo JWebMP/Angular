@@ -48,8 +48,9 @@ public class AngularModuleProcessorTest {
         for (io.github.classgraph.ClassInfo classInfo : scanResult.getAllClasses()) {
             try {
                 Class<?> aClass = ClassLoading.loadClass(classInfo);
-                if (INgApp.class.isAssignableFrom(aClass) && !aClass.isInterface() && 
-                    aClass.isAnnotationPresent(NgApp.class)) {
+                if (INgApp.class.isAssignableFrom(aClass)
+                        && !aClass.isInterface()
+                        && aClass.isAnnotationPresent(NgApp.class)) {
                     testApp = (INgApp<?>) IGuiceContext.get(aClass);
                     break;
                 }
@@ -68,7 +69,7 @@ public class AngularModuleProcessorTest {
         codeValidator = new TypeScriptCodeValidator();
         fileManager = new TypeScriptFileManager(testApp, codeGenerator, codeValidator);
         componentProcessor = new ComponentProcessor(testApp, fileManager);
-        
+
         // Initialize the module processor
         moduleProcessor = new AngularModuleProcessor(testApp, codeGenerator, fileManager, componentProcessor);
     }
@@ -85,12 +86,11 @@ public class AngularModuleProcessorTest {
         // Process Angular modules
         try {
             moduleProcessor.processAngularModules(
-                tempDir.toFile(),
-                scanResult,
-                (Class<? extends INgApp<?>>) testApp.getClass(),
-                new File(tempDir.toFile(), "src")
-            );
-            
+                    tempDir.toFile(),
+                    scanResult,
+                    (Class<? extends INgApp<?>>) testApp.getClass(),
+                    new File(tempDir.toFile(), "src"));
+
             // Verify the method doesn't throw an exception
             Assertions.assertTrue(true);
         } catch (Exception e) {
@@ -112,12 +112,11 @@ public class AngularModuleProcessorTest {
         // Process standalone components
         try {
             moduleProcessor.processStandaloneComponents(
-                tempDir.toFile(),
-                scanResult,
-                (Class<? extends INgApp<?>>) testApp.getClass(),
-                new File(tempDir.toFile(), "src")
-            );
-            
+                    tempDir.toFile(),
+                    scanResult,
+                    (Class<? extends INgApp<?>>) testApp.getClass(),
+                    new File(tempDir.toFile(), "src"));
+
             // Verify the method doesn't throw an exception
             Assertions.assertTrue(true);
         } catch (Exception e) {
@@ -139,12 +138,11 @@ public class AngularModuleProcessorTest {
         // Process all components
         try {
             moduleProcessor.processAllComponents(
-                tempDir.toFile(),
-                scanResult,
-                (Class<? extends INgApp<?>>) testApp.getClass(),
-                new File(tempDir.toFile(), "src")
-            );
-            
+                    tempDir.toFile(),
+                    scanResult,
+                    (Class<? extends INgApp<?>>) testApp.getClass(),
+                    new File(tempDir.toFile(), "src"));
+
             // Verify the method doesn't throw an exception
             Assertions.assertTrue(true);
         } catch (Exception e) {
@@ -171,7 +169,8 @@ public class AngularModuleProcessorTest {
         }
 
         // Get the class info for the module
-        io.github.classgraph.ClassInfo moduleClassInfo = scanResult.getClassInfo(testModule.getClass().getName());
+        io.github.classgraph.ClassInfo moduleClassInfo =
+                scanResult.getClassInfo(testModule.getClass().getName());
         if (moduleClassInfo == null) {
             System.out.println("[DEBUG_LOG] No class info found for module. Skipping test.");
             return;
@@ -180,13 +179,12 @@ public class AngularModuleProcessorTest {
         // Process the module
         try {
             moduleProcessor.processNgModuleFiles(
-                tempDir.toFile(),
-                moduleClassInfo,
-                scanResult,
-                (Class<? extends INgApp<?>>) testApp.getClass(),
-                new File(tempDir.toFile(), "src")
-            );
-            
+                    tempDir.toFile(),
+                    moduleClassInfo,
+                    scanResult,
+                    (Class<? extends INgApp<?>>) testApp.getClass(),
+                    new File(tempDir.toFile(), "src"));
+
             // Verify the method doesn't throw an exception
             Assertions.assertTrue(true);
         } catch (Exception e) {

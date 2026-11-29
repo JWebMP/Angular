@@ -12,7 +12,7 @@ public class StompEventBusPublisher {
 
     /**
      * Publishes a message to the STOMP event bus
-     * 
+     *
      * @param vertx The Vertx instance
      * @param address The address to publish to
      * @param message The message to publish
@@ -22,10 +22,10 @@ public class StompEventBusPublisher {
         vertx.eventBus().publish(stompDestination, message);
         log.debug("Published message to STOMP destination: {}", stompDestination);
     }
-    
+
     /**
      * Publishes a message to the STOMP event bus with delivery options
-     * 
+     *
      * @param vertx The Vertx instance
      * @param address The address to publish to
      * @param message The message to publish
@@ -36,10 +36,10 @@ public class StompEventBusPublisher {
         vertx.eventBus().publish(stompDestination, message, options);
         log.debug("Published message to STOMP destination: {} with options", stompDestination);
     }
-    
+
     /**
      * Sends a message to the STOMP event bus
-     * 
+     *
      * @param vertx The Vertx instance
      * @param address The address to send to
      * @param message The message to send
@@ -49,10 +49,10 @@ public class StompEventBusPublisher {
         vertx.eventBus().send(stompDestination, message);
         log.debug("Sent message to STOMP destination: {}", stompDestination);
     }
-    
+
     /**
      * Sends a message to the STOMP event bus with delivery options
-     * 
+     *
      * @param vertx The Vertx instance
      * @param address The address to send to
      * @param message The message to send

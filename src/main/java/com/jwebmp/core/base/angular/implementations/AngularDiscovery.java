@@ -6,11 +6,9 @@ import com.jwebmp.core.base.angular.modules.services.angular.AngularRoutingModul
 import java.util.List;
 
 /** Angular annotation metadata declared by this module. */
-public final class AngularDiscovery implements IGuiceDiscovery<AngularDiscovery>
-{
+public final class AngularDiscovery implements IGuiceDiscovery<AngularDiscovery> {
     @Override
-    public List<Class<?>> classes()
-    {
+    public List<Class<?>> classes() {
         return List.of(AngularRoutingModule.class);
     }
 }

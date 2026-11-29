@@ -19,7 +19,4 @@ import com.jwebmp.core.base.angular.client.services.interfaces.INgDirective;
             this.highlightActive = !this.highlightActive;
         }""", onParent = true, onSelf = false)
 @NgConstructorBody(value = "console.log('highlight directive initialized');", onParent = true, onSelf = false)
-public class TestHighlightDirective implements INgDirective<TestHighlightDirective>
-{
-}
-
+public class TestHighlightDirective implements INgDirective<TestHighlightDirective> {}

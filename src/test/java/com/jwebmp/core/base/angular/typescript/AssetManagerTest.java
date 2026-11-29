@@ -48,8 +48,9 @@ public class AssetManagerTest {
         for (io.github.classgraph.ClassInfo classInfo : scanResult.getAllClasses()) {
             try {
                 Class<?> aClass = ClassLoading.loadClass(classInfo);
-                if (INgApp.class.isAssignableFrom(aClass) && !aClass.isInterface() && 
-                    aClass.isAnnotationPresent(NgApp.class)) {
+                if (INgApp.class.isAssignableFrom(aClass)
+                        && !aClass.isInterface()
+                        && aClass.isAnnotationPresent(NgApp.class)) {
                     testApp = (INgApp<?>) IGuiceContext.get(aClass);
                     break;
                 }
@@ -183,12 +184,7 @@ public class AssetManagerTest {
         // Render Angular application files
         try {
             assetManager.renderAngularApplicationFiles(
-                tempDir.toFile(),
-                (Class<? extends INgApp<?>>) testApp.getClass(),
-                namedAssets,
-                testApp,
-                om
-            );
+                    tempDir.toFile(), (Class<? extends INgApp<?>>) testApp.getClass(), namedAssets, testApp, om);
 
             // Check if the angular.json file was created
             File angularJsonFile = new File(tempDir.toFile(), "angular.json");
@@ -201,7 +197,8 @@ public class AssetManagerTest {
                 // Verify it contains expected content
                 Assertions.assertTrue(content.contains("\"projects\""));
             } else {
-                System.out.println("[DEBUG_LOG] angular.json file was not created. This is expected in some test environments.");
+                System.out.println(
+                        "[DEBUG_LOG] angular.json file was not created. This is expected in some test environments.");
                 // Skip the file verification since it wasn't created
                 Assertions.assertTrue(true);
             }

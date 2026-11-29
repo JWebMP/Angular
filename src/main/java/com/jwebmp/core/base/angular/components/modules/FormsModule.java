@@ -6,6 +6,4 @@ import com.jwebmp.core.base.angular.client.services.interfaces.INgConfig;
 
 @NgImportReference(value = "FormsModule", reference = "@angular/forms")
 @NgImportModule("FormsModule")
-public class FormsModule implements INgConfig<FormsModule>
-{
-}
+public class FormsModule implements INgConfig<FormsModule> {}

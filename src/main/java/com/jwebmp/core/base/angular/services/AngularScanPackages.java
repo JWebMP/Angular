@@ -4,7 +4,6 @@ import com.guicedee.client.services.IDefaultService;
 
 import java.util.*;
 
-public interface AngularScanPackages<J extends AngularScanPackages<J>> extends IDefaultService<J>
-{
-	Set<String> packages();
+public interface AngularScanPackages<J extends AngularScanPackages<J>> extends IDefaultService<J> {
+    Set<String> packages();
 }

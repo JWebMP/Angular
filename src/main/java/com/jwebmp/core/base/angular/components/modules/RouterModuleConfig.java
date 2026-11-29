@@ -5,8 +5,6 @@ import com.jwebmp.core.base.angular.client.annotations.references.NgImportRefere
 import com.jwebmp.core.base.angular.client.annotations.structures.NgField;
 import com.jwebmp.core.base.angular.client.services.interfaces.INgConfig;
 
-@NgImportReference(value = "RouterModule", reference = "@angular/router",onSelf = false,onParent = true)
-@NgImportModule(value = "RouterModule", onSelf = false,onParent = true)
-public class RouterModuleConfig implements INgConfig<RouterModuleConfig>
-{
-}
+@NgImportReference(value = "RouterModule", reference = "@angular/router", onSelf = false, onParent = true)
+@NgImportModule(value = "RouterModule", onSelf = false, onParent = true)
+public class RouterModuleConfig implements INgConfig<RouterModuleConfig> {}

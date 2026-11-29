@@ -16,7 +16,6 @@
  */
 package com.jwebmp.core.base.angular;
 
-
 import com.jwebmp.core.Page;
 import com.jwebmp.core.base.angular.services.compiler.TypeScriptCompiler;
 import com.jwebmp.core.plugins.PluginInformation;
@@ -36,7 +35,8 @@ import java.util.Set;
  * @since 21 Feb 2017
  */
 @SuppressWarnings({"WeakerAccess", "UnusedReturnValue", "unused"})
-@PluginInformation(pluginName = "AngularTS",
+@PluginInformation(
+        pluginName = "AngularTS",
         pluginDescription = "AngularTS renders TypeScript files and compiles them for Angular rendering",
         pluginUniqueName = "angular",
         pluginVersion = "1.8.2",
@@ -54,12 +54,10 @@ import java.util.Set;
         pluginGroupId = "com.jwebmp.plugins.angular",
         pluginArtifactId = "jwebmp-plugins-angularts",
         pluginModuleName = "com.jwebmp.core.angularts",
-        pluginSubtitle = "AngularTS lets you extend HTML vocabulary for your application. The resulting environment is extraordinarily expressive, readable, and quick to develop."
-)
+        pluginSubtitle =
+                "AngularTS lets you extend HTML vocabulary for your application. The resulting environment is extraordinarily expressive, readable, and quick to develop.")
 @Log
-public class TSPageConfigurator
-        implements IPageConfigurator<TSPageConfigurator>
-{
+public class TSPageConfigurator implements IPageConfigurator<TSPageConfigurator> {
     /**
      * If this configurator is enabled
      */
@@ -75,9 +73,8 @@ public class TSPageConfigurator
     /**
      * Configures the angular page
      */
-    public TSPageConfigurator()
-    {
-        //No config required
+    public TSPageConfigurator() {
+        // No config required
     }
 
     /**
@@ -87,8 +84,7 @@ public class TSPageConfigurator
      *
      * @return the enabled (type boolean) of this AngularAnimatedChangePageConfigurator object.
      */
-    public static boolean isEnabled()
-    {
+    public static boolean isEnabled() {
         return TSPageConfigurator.enabled;
     }
 
@@ -99,8 +95,7 @@ public class TSPageConfigurator
      *
      * @param mustEnable the enabled of this AngularAnimatedChangePageConfigurator object.
      */
-    public static void setEnabled(boolean mustEnable)
-    {
+    public static void setEnabled(boolean mustEnable) {
         TSPageConfigurator.enabled = mustEnable;
     }
 
@@ -109,8 +104,7 @@ public class TSPageConfigurator
      *
      * @return If it is required to render
      */
-    public static boolean isRequired()
-    {
+    public static boolean isRequired() {
         return TSPageConfigurator.required;
     }
 
@@ -119,28 +113,23 @@ public class TSPageConfigurator
      *
      * @param required If it is required to render
      */
-    public static void setRequired(boolean required)
-    {
+    public static void setRequired(boolean required) {
         TSPageConfigurator.required = required;
     }
 
     @NotNull
     @Override
-    public IPage<?> configure(IPage<?> page)
-    {
+    public IPage<?> configure(IPage<?> page) {
         return page;
     }
 
     @Override
-    public boolean enabled()
-    {
+    public boolean enabled() {
         return TSPageConfigurator.enabled;
     }
 
     @Override
-    public Integer sortOrder()
-    {
+    public Integer sortOrder() {
         return Integer.MAX_VALUE - 100;
     }
-
 }

@@ -12,11 +12,8 @@ import com.jwebmp.core.base.html.DivSimple;
 @NgComponent("test-directive-consumer")
 @NgComponentReference(TestHighlightDirective.class)
 public class TestDirectiveConsumerComponent extends DivSimple<TestDirectiveConsumerComponent>
-        implements INgComponent<TestDirectiveConsumerComponent>
-{
-    public TestDirectiveConsumerComponent()
-    {
+        implements INgComponent<TestDirectiveConsumerComponent> {
+    public TestDirectiveConsumerComponent() {
         add("Directive consumer component");
     }
 }
-

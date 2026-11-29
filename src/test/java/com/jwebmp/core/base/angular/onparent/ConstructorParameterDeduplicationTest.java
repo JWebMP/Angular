@@ -25,41 +25,32 @@ import static org.junit.jupiter.api.Assertions.*;
  * so this guards against output like:
  * <pre>constructor( ..., public contextIdService: ContextIdService, ..., public contextIdService : ContextIdService )</pre>
  */
-public class ConstructorParameterDeduplicationTest
-{
+public class ConstructorParameterDeduplicationTest {
     private static String rendered;
     private static boolean initialized = false;
 
     @BeforeAll
-    public static void setup()
-    {
-        var scanResult = IGuiceContext.instance()
-                                      .getScanResult();
+    public static void setup() {
+        var scanResult = IGuiceContext.instance().getScanResult();
         INgApp<?> testApp = null;
-        for (var classInfo : scanResult.getAllClasses())
-        {
-            try
-            {
+        for (var classInfo : scanResult.getAllClasses()) {
+            try {
                 Class<?> aClass = ClassLoading.loadClass(classInfo);
-                if (INgApp.class.isAssignableFrom(aClass) && !aClass.isInterface() &&
-                        aClass.isAnnotationPresent(NgApp.class))
-                {
+                if (INgApp.class.isAssignableFrom(aClass)
+                        && !aClass.isInterface()
+                        && aClass.isAnnotationPresent(NgApp.class)) {
                     testApp = (INgApp<?>) IGuiceContext.get(aClass);
                     break;
                 }
-            }
-            catch (Exception ignored)
-            {
+            } catch (Exception ignored) {
             }
         }
-        if (testApp == null)
-        {
+        if (testApp == null) {
             return;
         }
 
         File appPath = AppUtils.getAppPath((Class<? extends INgApp<?>>) testApp.getClass());
-        IComponent.getCurrentAppFile()
-                  .set(appPath);
+        IComponent.getCurrentAppFile().set(appPath);
         IComponent.app.set(testApp);
         AnnotationHelper.startup();
 
@@ -73,10 +64,8 @@ public class ConstructorParameterDeduplicationTest
     }
 
     @Test
-    public void testContextIdServiceParameterDeclaredOnce()
-    {
-        if (!initialized)
-        {
+    public void testContextIdServiceParameterDeclaredOnce() {
+        if (!initialized) {
             System.out.println("[DEBUG_LOG] No test app found. Skipping test.");
             return;
         }
@@ -85,16 +74,16 @@ public class ConstructorParameterDeduplicationTest
         assertNotNull(constructorParams, "Rendered component should contain a constructor. Output:\n" + rendered);
 
         int occurrences = countOccurrences(constructorParams, "contextIdService");
-        assertEquals(1, occurrences,
+        assertEquals(
+                1,
+                occurrences,
                 "contextIdService should be declared exactly once in the constructor, but the parameter list was:\n"
                         + constructorParams + "\n\nFull output:\n" + rendered);
     }
 
     @Test
-    public void testPublicVisibilityWinsOverPrivate()
-    {
-        if (!initialized)
-        {
+    public void testPublicVisibilityWinsOverPrivate() {
+        if (!initialized) {
             System.out.println("[DEBUG_LOG] No test app found. Skipping test.");
             return;
         }
@@ -104,32 +93,29 @@ public class ConstructorParameterDeduplicationTest
 
         // The consumer declares the param `private` while the referenced parents declare it `public`.
         // The most visible declaration must win so the injected member is publicly accessible.
-        assertTrue(constructorParams.contains("public contextIdService"),
-                "The public contextIdService declaration should win over private. Parameter list:\n"
-                        + constructorParams + "\n\nFull output:\n" + rendered);
-        assertFalse(constructorParams.contains("private contextIdService"),
+        assertTrue(
+                constructorParams.contains("public contextIdService"),
+                "The public contextIdService declaration should win over private. Parameter list:\n" + constructorParams
+                        + "\n\nFull output:\n" + rendered);
+        assertFalse(
+                constructorParams.contains("private contextIdService"),
                 "The private contextIdService declaration should have been replaced by the public one. Parameter list:\n"
                         + constructorParams + "\n\nFull output:\n" + rendered);
     }
 
-    private static String extractConstructorParameterList(String ts)
-    {
-        Matcher m = Pattern.compile("constructor\\s*\\(([^)]*)\\)", Pattern.DOTALL)
-                           .matcher(ts);
+    private static String extractConstructorParameterList(String ts) {
+        Matcher m =
+                Pattern.compile("constructor\\s*\\(([^)]*)\\)", Pattern.DOTALL).matcher(ts);
         return m.find() ? m.group(1) : null;
     }
 
-    private static int countOccurrences(String haystack, String needle)
-    {
+    private static int countOccurrences(String haystack, String needle) {
         int count = 0;
         int idx = 0;
-        while ((idx = haystack.indexOf(needle, idx)) != -1)
-        {
+        while ((idx = haystack.indexOf(needle, idx)) != -1) {
             count++;
             idx += needle.length();
         }
         return count;
     }
 }
-
-

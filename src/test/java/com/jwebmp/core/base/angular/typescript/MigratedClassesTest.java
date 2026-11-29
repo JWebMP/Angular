@@ -29,13 +29,14 @@ import static com.jwebmp.core.base.angular.client.services.interfaces.IComponent
 /**
  * Tests for the migrated classes from JWebMPTypeScriptCompiler
  */
-public class MigratedClassesTest
-{
+public class MigratedClassesTest {
 
     /*
-     *//**
- * Test the TypeScriptCodeGenerator class
- *//*
+     */
+    /**
+     * Test the TypeScriptCodeGenerator class
+     */
+    /*
     @Test
     public void testTypeScriptCodeGenerator() throws IOException {
         IGuiceContext.instance().inject();
@@ -79,9 +80,11 @@ public class MigratedClassesTest
         }
     }
 
-    *//**
- * Test the TypeScriptFileManager class
- *//*
+    */
+    /**
+     * Test the TypeScriptFileManager class
+     */
+    /*
     @Test
     public void testTypeScriptFileManager() throws IOException {
         IGuiceContext.instance().inject();
@@ -116,9 +119,11 @@ public class MigratedClassesTest
         }
     }
 
-    *//**
- * Test the ComponentProcessor class
- *//*
+    */
+    /**
+     * Test the ComponentProcessor class
+     */
+    /*
     @Test
     public void testComponentProcessor() throws IOException {
         IGuiceContext.instance().inject();
@@ -163,9 +168,11 @@ public class MigratedClassesTest
         }
     }
 
-    *//**
- * Test the AngularModuleProcessor class
- *//*
+    */
+    /**
+     * Test the AngularModuleProcessor class
+     */
+    /*
     @Test
     public void testAngularModuleProcessor() throws IOException {
         IGuiceContext.instance().inject();
@@ -181,23 +188,25 @@ public class MigratedClassesTest
 
         // Test processAngularModules
         System.out.println("Testing processAngularModules...");
-        moduleProcessor.processAngularModules(appPath, IGuiceContext.instance().getScanResult(), 
+        moduleProcessor.processAngularModules(appPath, IGuiceContext.instance().getScanResult(),
                 (Class<? extends INgApp<?>>) app.getClass(), srcDirectory);
 
         // Test processStandaloneComponents
         System.out.println("Testing processStandaloneComponents...");
-        moduleProcessor.processStandaloneComponents(appPath, IGuiceContext.instance().getScanResult(), 
+        moduleProcessor.processStandaloneComponents(appPath, IGuiceContext.instance().getScanResult(),
                 (Class<? extends INgApp<?>>) app.getClass(), srcDirectory);
 
         // Test processAllComponents
         System.out.println("Testing processAllComponents...");
-        moduleProcessor.processAllComponents(appPath, IGuiceContext.instance().getScanResult(), 
+        moduleProcessor.processAllComponents(appPath, IGuiceContext.instance().getScanResult(),
                 (Class<? extends INgApp<?>>) app.getClass(), srcDirectory);
     }
 
-    *//**
- * Test the AssetManager class
- *//*
+    */
+    /**
+     * Test the AssetManager class
+     */
+    /*
     @Test
     public void testAssetManager() throws IOException {
         IGuiceContext.instance().inject();
@@ -230,13 +239,15 @@ public class MigratedClassesTest
         // Test renderAngularApplicationFiles
         System.out.println("Testing renderAngularApplicationFiles...");
         File appPath = IComponent.getCurrentAppFile().get();
-        assetManager.renderAngularApplicationFiles(appPath, (Class<? extends INgApp<?>>) app.getClass(), 
+        assetManager.renderAngularApplicationFiles(appPath, (Class<? extends INgApp<?>>) app.getClass(),
                 namedAssets, app, IGuiceContext.get(com.guicedee.modules.services.jsonrepresentation.ObjectBinderKeys.DefaultObjectMapper));
     }
 
-    *//**
- * Test the AngularAppSetup class
- *//*
+    */
+    /**
+     * Test the AngularAppSetup class
+     */
+    /*
     @Test
     public void testAngularAppSetup() throws IOException {
         IGuiceContext.instance().inject();
@@ -275,9 +286,11 @@ public class MigratedClassesTest
         System.out.println(bootIndexHtml);
     }
 
-    *//**
- * Find a component of a specific type
- *//*
+    */
+    /**
+     * Find a component of a specific type
+     */
+    /*
     private <T> IComponent<?> findComponentOfType(Class<T> componentType) {
         for (ClassInfo classInfo : IGuiceContext.instance().getScanResult().getAllClasses()) {
             try {
@@ -296,10 +309,12 @@ public class MigratedClassesTest
         return null;
     }
 
-    *//**
- * Find a component to test with
- * This method tries to find a component in the application to use for testing
- *//*
+    */
+    /**
+     * Find a component to test with
+     * This method tries to find a component in the application to use for testing
+     */
+    /*
     private IComponent<?> findTestComponent() {
         // Try to find a component
         IComponent<?> component = findComponentOfType(INgComponent.class);

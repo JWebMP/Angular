@@ -27,7 +27,9 @@ class NpmCommandFailureTest {
 
     @Test
     void failedProductionBuildStopsApplicationOnlyWorkspace() throws Exception {
-        Files.writeString(directory.resolve("package.json"), "{\"devDependencies\":{\"@angular-devkit/architect\":\"0.2202.4\"}}");
+        Files.writeString(
+                directory.resolve("package.json"),
+                "{\"devDependencies\":{\"@angular-devkit/architect\":\"0.2202.4\"}}");
         assertCommandFails("run", "build-prod");
     }
 
@@ -39,7 +41,8 @@ class NpmCommandFailureTest {
 
     private void assertCommandFails(String... args) throws Exception {
         String executable = fakeNpm(23);
-        InvocationTargetException failure = assertThrows(InvocationTargetException.class,
+        InvocationTargetException failure = assertThrows(
+                InvocationTargetException.class,
                 () -> runner().invoke(null, directory.toFile(), executable, List.of(args)));
         IllegalStateException cause = assertInstanceOf(IllegalStateException.class, failure.getCause());
         assertTrue(cause.getMessage().contains("exit code 23"));

@@ -3,12 +3,10 @@ package com.jwebmp.core.base.angular.components;
 import com.jwebmp.core.base.html.DivSimple;
 import org.junit.jupiter.api.Test;
 
-class NgIfTest
-{
+class NgIfTest {
 
     @Test
-    void renderHTML()
-    {
+    void renderHTML() {
         DivSimple<?> div = new DivSimple<>();
         NgIf i = new NgIf("isTest");
         i.add(new DivSimple<>("Display when true"));
@@ -17,10 +15,8 @@ class NgIfTest
         System.out.println(div.toString(0));
     }
 
-
     @Test
-    void renderHTMLNgFor()
-    {
+    void renderHTMLNgFor() {
         DivSimple<?> div = new DivSimple<>();
         NgFor i = new NgFor("item", "items", "item.id");
         i.setIndex(true);

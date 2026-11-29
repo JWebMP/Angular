@@ -10,20 +10,15 @@ import java.util.List;
 @NgDirective(value = "[clickClassName]", standalone = true)
 @NgField("@Input('clickClassName') clickClassName! : string;")
 @NgImportReference(value = "HostListener", reference = "@angular/core")
-
 @NgImportReference(value = "inject", reference = "@angular/core")
-public class OnClickListenerDirective implements INgDirective<OnClickListenerDirective>
-{
-    public OnClickListenerDirective()
-    {
-    }
+public class OnClickListenerDirective implements INgDirective<OnClickListenerDirective> {
+    public OnClickListenerDirective() {}
 
     @Override
-    public List<String> methods()
-    {
+    public List<String> methods() {
         List<String> out = INgDirective.super.methods();
         out.add(
-                //"ngOnInit() {}\n",
+                // "ngOnInit() {}\n",
                 """
                         \t
                                 @HostListener('click', ['$event'])
@@ -41,5 +36,4 @@ public class OnClickListenerDirective implements INgDirective<OnClickListenerDir
 
         return out;
     }
-
 }

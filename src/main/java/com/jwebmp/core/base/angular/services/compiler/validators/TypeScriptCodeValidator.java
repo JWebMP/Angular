@@ -10,8 +10,7 @@ import java.util.Set;
  * Responsible for validating and formatting TypeScript code
  */
 @Log4j2
-public class TypeScriptCodeValidator
-{
+public class TypeScriptCodeValidator {
 
     /**
      * Validates and fixes common issues in TypeScript code
@@ -20,12 +19,11 @@ public class TypeScriptCodeValidator
      * @param component  The component that generated the TypeScript
      * @return The validated and fixed TypeScript code
      */
-    public String validateTypeScript(String typeScript, IComponent<?> component)
-    {
-        if (typeScript == null || typeScript.isEmpty())
-        {
-            log.warn("Empty TypeScript generated for component {}", component.getClass()
-                                                                             .getName());
+    public String validateTypeScript(String typeScript, IComponent<?> component) {
+        if (typeScript == null || typeScript.isEmpty()) {
+            log.warn(
+                    "Empty TypeScript generated for component {}",
+                    component.getClass().getName());
             return "";
         }
 
@@ -33,10 +31,10 @@ public class TypeScriptCodeValidator
         // typeScript = fixMissingSemicolons(typeScript);
 
         // Fix duplicate imports
-        //typeScript = fixDuplicateImports(typeScript);
+        // typeScript = fixDuplicateImports(typeScript);
 
         // Fix trailing commas in arrays and objects
-        //typeScript = fixTrailingCommas(typeScript);
+        // typeScript = fixTrailingCommas(typeScript);
 
         return typeScript;
     }
@@ -47,31 +45,31 @@ public class TypeScriptCodeValidator
      * @param typeScript The TypeScript code to fix
      * @return The fixed TypeScript code
      */
-    public String fixMissingSemicolons(String typeScript)
-    {
+    public String fixMissingSemicolons(String typeScript) {
         // This implementation adds semicolons to lines that should have them but don't
         String[] lines = typeScript.split("\n");
         StringBuilder fixed = new StringBuilder();
 
-        for (String line : lines)
-        {
+        for (String line : lines) {
             String trimmed = line.trim();
 
             // Skip lines that already end with semicolons, braces, or are empty
-            if (trimmed.isEmpty() ||
-                    trimmed.endsWith(";") ||
-                    trimmed.endsWith("{") ||
-                    trimmed.endsWith("}") ||
-                    trimmed.endsWith(",") ||
-                    trimmed.startsWith("@") ||       // Skip decorators
-                    trimmed.startsWith("import") ||  // Imports are handled separately
-                    trimmed.startsWith("export") && !trimmed.contains("=") && !trimmed.contains("(") || // Skip export declarations without assignments or methods
-                    trimmed.startsWith("//") ||      // Skip comments
-                    trimmed.startsWith("/*") ||
-                    trimmed.endsWith("*/"))
-            {
-                fixed.append(line)
-                     .append("\n");
+            if (trimmed.isEmpty()
+                    || trimmed.endsWith(";")
+                    || trimmed.endsWith("{")
+                    || trimmed.endsWith("}")
+                    || trimmed.endsWith(",")
+                    || trimmed.startsWith("@")
+                    || // Skip decorators
+                    trimmed.startsWith("import")
+                    || // Imports are handled separately
+                    trimmed.startsWith("export") && !trimmed.contains("=") && !trimmed.contains("(")
+                    || // Skip export declarations without assignments or methods
+                    trimmed.startsWith("//")
+                    || // Skip comments
+                    trimmed.startsWith("/*")
+                    || trimmed.endsWith("*/")) {
+                fixed.append(line).append("\n");
                 continue;
             }
 
@@ -82,21 +80,16 @@ public class TypeScriptCodeValidator
             // - Lines with return statements
             // - Lines with increment/decrement operators (++, --)
             // - Lines with this. references (likely method calls or property access)
-            if (trimmed.contains("=") ||
-                    trimmed.contains("(") ||         // Any line with parentheses (method calls)
-                    trimmed.contains("return ") ||
-                    trimmed.contains("++") ||
-                    trimmed.contains("--") ||
-                    trimmed.contains("this."))
-            {
-                fixed.append(line)
-                     .append(";")
-                     .append("\n");
-            }
-            else
-            {
-                fixed.append(line)
-                     .append("\n");
+            if (trimmed.contains("=")
+                    || trimmed.contains("(")
+                    || // Any line with parentheses (method calls)
+                    trimmed.contains("return ")
+                    || trimmed.contains("++")
+                    || trimmed.contains("--")
+                    || trimmed.contains("this.")) {
+                fixed.append(line).append(";").append("\n");
+            } else {
+                fixed.append(line).append("\n");
             }
         }
 
@@ -109,39 +102,29 @@ public class TypeScriptCodeValidator
      * @param typeScript The TypeScript code to fix
      * @return The fixed TypeScript code
      */
-    public String fixDuplicateImports(String typeScript)
-    {
+    public String fixDuplicateImports(String typeScript) {
         String[] lines = typeScript.split("\n");
         Set<String> uniqueImports = new LinkedHashSet<>();
         StringBuilder nonImports = new StringBuilder();
         boolean importsSection = true;
 
-        for (String line : lines)
-        {
-            if (line.trim()
-                    .startsWith("import "))
-            {
+        for (String line : lines) {
+            if (line.trim().startsWith("import ")) {
                 uniqueImports.add(line.trim());
-            }
-            else
-            {
+            } else {
                 importsSection = false;
-                nonImports.append(line)
-                          .append("\n");
+                nonImports.append(line).append("\n");
             }
         }
 
         // Rebuild the TypeScript with unique imports
         StringBuilder fixed = new StringBuilder();
-        for (String importLine : uniqueImports)
-        {
-            fixed.append(importLine)
-                 .append("\n");
+        for (String importLine : uniqueImports) {
+            fixed.append(importLine).append("\n");
         }
 
         // Add a blank line between imports and code if needed
-        if (!uniqueImports.isEmpty() && nonImports.length() > 0)
-        {
+        if (!uniqueImports.isEmpty() && nonImports.length() > 0) {
             fixed.append("\n");
         }
 
@@ -156,8 +139,7 @@ public class TypeScriptCodeValidator
      * @param typeScript The TypeScript code to fix
      * @return The fixed TypeScript code
      */
-    public String fixTrailingCommas(String typeScript)
-    {
+    public String fixTrailingCommas(String typeScript) {
         // This is a simple implementation that could be enhanced
         // It removes trailing commas before closing brackets
 
@@ -176,8 +158,7 @@ public class TypeScriptCodeValidator
      * @param typeScript The TypeScript code to format
      * @return The formatted TypeScript code
      */
-    public String formatTypeScript(String typeScript)
-    {
+    public String formatTypeScript(String typeScript) {
         // Formatter disabled as it was breaking TypeScript files
         return typeScript;
     }

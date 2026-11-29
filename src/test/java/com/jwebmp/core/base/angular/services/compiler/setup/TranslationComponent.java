@@ -9,7 +9,9 @@ import com.jwebmp.core.base.html.DivSimple;
 /** Top-level fixture so relative imports use the same layout as consumer components. */
 @NgComponent("translation-test")
 @NgComponentReference(TranslationService.class)
-public class TranslationComponent extends DivSimple<TranslationComponent> implements INgComponent<TranslationComponent>
-{
-    public TranslationComponent() { setText("{{ 'orders.save' | transloco }}"); }
+public class TranslationComponent extends DivSimple<TranslationComponent>
+        implements INgComponent<TranslationComponent> {
+    public TranslationComponent() {
+        setText("{{ 'orders.save' | transloco }}");
+    }
 }

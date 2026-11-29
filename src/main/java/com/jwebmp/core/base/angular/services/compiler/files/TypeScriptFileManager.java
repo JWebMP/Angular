@@ -20,8 +20,7 @@ import static java.nio.charset.StandardCharsets.UTF_8;
  * Responsible for file management (getting file paths, writing to files)
  */
 @Log4j2
-public class TypeScriptFileManager
-{
+public class TypeScriptFileManager {
     private final INgApp<?> app;
     private final TypeScriptCodeGenerator codeGenerator;
     private final TypeScriptCodeValidator codeValidator;
@@ -36,8 +35,8 @@ public class TypeScriptFileManager
      * @param codeGenerator The TypeScript code generator
      * @param codeValidator The TypeScript code validator
      */
-    public TypeScriptFileManager(INgApp<?> app, TypeScriptCodeGenerator codeGenerator, TypeScriptCodeValidator codeValidator)
-    {
+    public TypeScriptFileManager(
+            INgApp<?> app, TypeScriptCodeGenerator codeGenerator, TypeScriptCodeValidator codeValidator) {
         this.app = app;
         this.codeGenerator = codeGenerator;
         this.codeValidator = codeValidator;
@@ -49,35 +48,31 @@ public class TypeScriptFileManager
      * @param component The component to get the file path for
      * @return The file path
      */
-    public File getComponentFilePath(IComponent<?> component)
-    {
-        String cacheKey = component.getClass()
-                                   .getName();
+    public File getComponentFilePath(IComponent<?> component) {
+        String cacheKey = component.getClass().getName();
 
         // Check if we have a cached version
-        if (filePathCache.containsKey(cacheKey))
-        {
-            log.trace("Using cached file path for component {}", component.getClass()
-                                                                          .getSimpleName());
+        if (filePathCache.containsKey(cacheKey)) {
+            log.trace(
+                    "Using cached file path for component {}",
+                    component.getClass().getSimpleName());
             return filePathCache.get(cacheKey);
         }
 
-        try
-        {
+        try {
             File filePath = AppUtils.getFile((Class<? extends INgApp<?>>) app.getClass(), component.getClass(), ".ts");
 
             // Cache the result
-            if (filePath != null)
-            {
+            if (filePath != null) {
                 filePathCache.put(cacheKey, filePath);
             }
 
             return filePath;
-        }
-        catch (Exception e)
-        {
-            log.error("Error getting file path for component {}", component.getClass()
-                                                                           .getName(), e);
+        } catch (Exception e) {
+            log.error(
+                    "Error getting file path for component {}",
+                    component.getClass().getName(),
+                    e);
             return null;
         }
     }
@@ -88,8 +83,7 @@ public class TypeScriptFileManager
      * @param component The component to generate TypeScript for
      * @return The file that was written
      */
-    public File writeComponentToFile(IComponent<?> component)
-    {
+    public File writeComponentToFile(IComponent<?> component) {
         return writeComponentToFile(component, true);
     }
 
@@ -100,13 +94,10 @@ public class TypeScriptFileManager
      * @param forceWrite Whether to force writing the file even if content hasn't changed
      * @return The file that was written
      */
-    public File writeComponentToFile(IComponent<?> component, boolean forceWrite)
-    {
-        try
-        {
+    public File writeComponentToFile(IComponent<?> component, boolean forceWrite) {
+        try {
             File file = getComponentFilePath(component);
-            if (file != null)
-            {
+            if (file != null) {
                 // Create parent directories if they don't exist
                 FileUtils.forceMkdirParent(file);
 
@@ -119,38 +110,31 @@ public class TypeScriptFileManager
 
                 // Check if the file exists and if the content is the same
                 boolean shouldWrite = forceWrite;
-                if (!forceWrite && file.exists())
-                {
+                if (!forceWrite && file.exists()) {
                     String existingContent = FileUtils.readFileToString(file, UTF_8);
-                    if (!existingContent.equals(typeScript))
-                    {
+                    if (!existingContent.equals(typeScript)) {
                         shouldWrite = true;
                     }
                 }
 
                 // Write the file if needed
-                if (shouldWrite || !file.exists())
-                {
+                if (shouldWrite || !file.exists()) {
                     FileUtils.writeStringToFile(file, typeScript, UTF_8, false);
-                    log.trace("Wrote TypeScript file for component {}: {}",
-                            component.getClass()
-                                     .getSimpleName(), file.getAbsolutePath());
-                }
-                else
-                {
-                    log.trace("File content unchanged for component {}, skipping write",
-                            component.getClass()
-                                     .getSimpleName());
+                    log.trace(
+                            "Wrote TypeScript file for component {}: {}",
+                            component.getClass().getSimpleName(),
+                            file.getAbsolutePath());
+                } else {
+                    log.trace(
+                            "File content unchanged for component {}, skipping write",
+                            component.getClass().getSimpleName());
                 }
 
                 return file;
             }
             return null;
-        }
-        catch (IOException e)
-        {
-            log.error("Error writing component {} to file", component.getClass()
-                                                                     .getName(), e);
+        } catch (IOException e) {
+            log.error("Error writing component {} to file", component.getClass().getName(), e);
             return null;
         }
     }
@@ -162,12 +146,10 @@ public class TypeScriptFileManager
      * @param forceWrite Whether to force writing files even if content hasn't changed
      * @return Map of components to their written files
      */
-    public Map<IComponent<?>, File> processComponents(Collection<IComponent<?>> components, boolean forceWrite)
-    {
+    public Map<IComponent<?>, File> processComponents(Collection<IComponent<?>> components, boolean forceWrite) {
         Map<IComponent<?>, File> result = new HashMap<>();
 
-        if (components == null || components.isEmpty())
-        {
+        if (components == null || components.isEmpty()) {
             log.warn("No components provided to process");
             return result;
         }
@@ -175,20 +157,14 @@ public class TypeScriptFileManager
         log.info("Processing {} components", components.size());
 
         // Process each component
-        for (IComponent<?> component : components)
-        {
-            try
-            {
+        for (IComponent<?> component : components) {
+            try {
                 File file = writeComponentToFile(component, forceWrite);
-                if (file != null)
-                {
+                if (file != null) {
                     result.put(component, file);
                 }
-            }
-            catch (Exception e)
-            {
-                log.error("Error processing component {}", component.getClass()
-                                                                    .getName(), e);
+            } catch (Exception e) {
+                log.error("Error processing component {}", component.getClass().getName(), e);
             }
         }
 
@@ -202,19 +178,15 @@ public class TypeScriptFileManager
      *
      * @param component The component to clear the cache for, or null to clear all
      */
-    public void clearFilePathCache(IComponent<?> component)
-    {
-        if (component == null)
-        {
+    public void clearFilePathCache(IComponent<?> component) {
+        if (component == null) {
             log.debug("Clearing entire file path cache");
             filePathCache.clear();
-        }
-        else
-        {
-            String cacheKey = component.getClass()
-                                       .getName();
-            log.debug("Clearing file path cache for component {}", component.getClass()
-                                                                            .getSimpleName());
+        } else {
+            String cacheKey = component.getClass().getName();
+            log.debug(
+                    "Clearing file path cache for component {}",
+                    component.getClass().getSimpleName());
             filePathCache.remove(cacheKey);
         }
     }

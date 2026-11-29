@@ -31,8 +31,7 @@ import static java.nio.charset.StandardCharsets.UTF_8;
  * Responsible for asset management (stylesheets, scripts, resources)
  */
 @Log4j2
-public class AssetManager
-{
+public class AssetManager {
     private final INgApp<?> app;
     private final Set<String> assetStringBuilder = new LinkedHashSet<>();
     private final Set<String> stylesGlobal = new LinkedHashSet<>();
@@ -43,8 +42,7 @@ public class AssetManager
      *
      * @param app The Angular application
      */
-    public AssetManager(INgApp<?> app)
-    {
+    public AssetManager(INgApp<?> app) {
         this.app = app;
     }
 
@@ -53,30 +51,23 @@ public class AssetManager
      *
      * @return Map of named assets
      */
-    public Map<String, String> processAssets()
-    {
+    public Map<String, String> processAssets() {
         Map<String, String> namedAssets = new HashMap<>();
-        List<NgAsset> assets = IGuiceContext.get(AnnotationHelper.class)
-                                            .getGlobalAnnotations(NgAsset.class);
+        List<NgAsset> assets = IGuiceContext.get(AnnotationHelper.class).getGlobalAnnotations(NgAsset.class);
 
         // Process assets
-        for (NgAsset ngAsset : assets)
-        {
+        for (NgAsset ngAsset : assets) {
             String name = ngAsset.name();
-            if (Strings.isNullOrEmpty(ngAsset.name()))
-            {
+            if (Strings.isNullOrEmpty(ngAsset.name())) {
                 name = ngAsset.value();
             }
             namedAssets.put(name, ngAsset.value());
         }
 
         // Process asset replacements
-        for (NgAsset ngAsset : assets)
-        {
-            if (ngAsset.replaces().length > 0)
-            {
-                for (String replace : ngAsset.replaces())
-                {
+        for (NgAsset ngAsset : assets) {
+            if (ngAsset.replaces().length > 0) {
+                for (String replace : ngAsset.replaces()) {
                     namedAssets.put(replace, ngAsset.value());
                 }
             }
@@ -88,47 +79,39 @@ public class AssetManager
     /**
      * Processes stylesheets
      */
-    public void processStylesheets()
-    {
+    public void processStylesheets() {
         Map<String, String> namedStylesheets = new LinkedHashMap<>();
-        List<NgStyleSheet> ngStyleSheets = IGuiceContext.get(AnnotationHelper.class)
-                                                        .getGlobalAnnotations(NgStyleSheet.class);
+        List<NgStyleSheet> ngStyleSheets =
+                IGuiceContext.get(AnnotationHelper.class).getGlobalAnnotations(NgStyleSheet.class);
 
         // Sort stylesheets by sort order
         ngStyleSheets.sort(Comparator.comparingInt(NgStyleSheet::sortOrder));
 
         // Process stylesheets
-        for (NgStyleSheet ngAsset : ngStyleSheets)
-        {
+        for (NgStyleSheet ngAsset : ngStyleSheets) {
             String name = ngAsset.name();
-            if (Strings.isNullOrEmpty(ngAsset.name()))
-            {
+            if (Strings.isNullOrEmpty(ngAsset.name())) {
                 name = ngAsset.value();
             }
             namedStylesheets.put(name, ngAsset.value());
         }
 
         // Process stylesheet replacements
-        for (NgStyleSheet ngAsset : ngStyleSheets)
-        {
-            if (ngAsset.replaces().length > 0)
-            {
-                for (String replace : ngAsset.replaces())
-                {
+        for (NgStyleSheet ngAsset : ngStyleSheets) {
+            if (ngAsset.replaces().length > 0) {
+                for (String replace : ngAsset.replaces()) {
                     namedStylesheets.put(replace, ngAsset.value());
                 }
             }
         }
 
         // Add stylesheets to global styles
-        for (String value : namedStylesheets.values())
-        {
+        for (String value : namedStylesheets.values()) {
             stylesGlobal.add(value);
         }
 
         // Add app stylesheets
-        for (String stylesheet : app.stylesheets())
-        {
+        for (String stylesheet : app.stylesheets()) {
             stylesGlobal.add("public/assets/" + stylesheet);
         }
     }
@@ -136,47 +119,39 @@ public class AssetManager
     /**
      * Processes scripts
      */
-    public void processScripts()
-    {
+    public void processScripts() {
         Map<String, String> namedScripts = new LinkedHashMap<>();
-        List<NgScript> allAnnotations = IGuiceContext.get(AnnotationHelper.class)
-                                                     .getGlobalAnnotations(NgScript.class);
+        List<NgScript> allAnnotations =
+                IGuiceContext.get(AnnotationHelper.class).getGlobalAnnotations(NgScript.class);
 
         // Sort scripts by sort order
         allAnnotations.sort(Comparator.comparingInt(NgScript::sortOrder));
 
         // Process scripts
-        for (NgScript ngAsset : allAnnotations)
-        {
+        for (NgScript ngAsset : allAnnotations) {
             String name = ngAsset.name();
-            if (Strings.isNullOrEmpty(ngAsset.name()))
-            {
+            if (Strings.isNullOrEmpty(ngAsset.name())) {
                 name = ngAsset.value();
             }
             namedScripts.put(name, ngAsset.value());
         }
 
         // Process script replacements
-        for (NgScript ngAsset : allAnnotations)
-        {
-            if (ngAsset.replaces().length > 0)
-            {
-                for (String replace : ngAsset.replaces())
-                {
+        for (NgScript ngAsset : allAnnotations) {
+            if (ngAsset.replaces().length > 0) {
+                for (String replace : ngAsset.replaces()) {
                     namedScripts.put(replace, ngAsset.value());
                 }
             }
         }
 
         // Add scripts to global scripts
-        for (String value : namedScripts.values())
-        {
+        for (String value : namedScripts.values()) {
             scripts.add(value);
         }
 
         // Add app scripts
-        for (String script : app.scripts())
-        {
+        for (String script : app.scripts()) {
             scripts.add("public/assets/" + script);
         }
     }
@@ -188,36 +163,27 @@ public class AssetManager
      * @param scan     The scan result
      * @throws IOException If an error occurs during processing
      */
-    public void processResources(Class<? extends INgApp<?>> appClass, ScanResult scan) throws IOException
-    {
+    public void processResources(Class<? extends INgApp<?>> appClass, ScanResult scan) throws IOException {
         log.info("Writing out src/assets/ resources...");
 
         // Process assets
-        for (Resource resource : scan.getResourcesMatchingWildcard("assets/**"))
-        {
-            AppUtils.saveAsset(appClass, resource.getURL()
-                                                 .openStream(), resource.getPath());
+        for (Resource resource : scan.getResourcesMatchingWildcard("assets/**")) {
+            AppUtils.saveAsset(appClass, resource.getURL().openStream(), resource.getPath());
         }
 
         // Process src/assets
-        for (Resource resource : scan.getResourcesMatchingWildcard("src/assets/**"))
-        {
-            AppUtils.saveAsset(appClass, resource.getURL()
-                                                 .openStream(), resource.getPath());
+        for (Resource resource : scan.getResourcesMatchingWildcard("src/assets/**")) {
+            AppUtils.saveAsset(appClass, resource.getURL().openStream(), resource.getPath());
         }
 
         // Process src/public
-        for (Resource resource : scan.getResourcesMatchingWildcard("src/public/**"))
-        {
-            AppUtils.saveAsset(appClass, resource.getURL()
-                                                 .openStream(), resource.getPath());
+        for (Resource resource : scan.getResourcesMatchingWildcard("src/public/**")) {
+            AppUtils.saveAsset(appClass, resource.getURL().openStream(), resource.getPath());
         }
 
         // Process public
-        for (Resource resource : scan.getResourcesMatchingWildcard("public/**"))
-        {
-            AppUtils.saveAsset(appClass, resource.getURL()
-                                                 .openStream(), resource.getPath());
+        for (Resource resource : scan.getResourcesMatchingWildcard("public/**")) {
+            AppUtils.saveAsset(appClass, resource.getURL().openStream(), resource.getPath());
         }
     }
 
@@ -226,8 +192,7 @@ public class AssetManager
      *
      * @return The global styles
      */
-    public Set<String> getStylesGlobal()
-    {
+    public Set<String> getStylesGlobal() {
         return stylesGlobal;
     }
 
@@ -236,8 +201,7 @@ public class AssetManager
      *
      * @return The scripts
      */
-    public Set<String> getScripts()
-    {
+    public Set<String> getScripts() {
         return scripts;
     }
 
@@ -246,8 +210,7 @@ public class AssetManager
      *
      * @return The asset string builder
      */
-    public Set<String> getAssetStringBuilder()
-    {
+    public Set<String> getAssetStringBuilder() {
         return assetStringBuilder;
     }
 
@@ -258,14 +221,11 @@ public class AssetManager
      * @param scan     The scan result
      * @throws IOException If an error occurs during processing
      */
-    public void processAppResources(Class<? extends INgApp<?>> appClass, ScanResult scan) throws IOException
-    {
+    public void processAppResources(Class<? extends INgApp<?>> appClass, ScanResult scan) throws IOException {
         log.info("Loading resources from app directory");
-        for (Resource resource : scan.getResourcesMatchingWildcard("app/**"))
-        {
+        for (Resource resource : scan.getResourcesMatchingWildcard("app/**")) {
             String assetLocation = resource.getPath();
-            AppUtils.saveAppResourceFile(appClass, resource.getURL()
-                                                           .openStream(), assetLocation);
+            AppUtils.saveAppResourceFile(appClass, resource.getURL().openStream(), assetLocation);
         }
     }
 
@@ -279,31 +239,31 @@ public class AssetManager
      * @param om          The object mapper
      * @throws IOException If an error occurs during rendering
      */
-    public void renderAngularApplicationFiles(File currentApp, Class<? extends INgApp<?>> appClass, Map<String, String> namedAssets, INgApp<?> app, ObjectMapper om) throws IOException
-    {
+    public void renderAngularApplicationFiles(
+            File currentApp,
+            Class<? extends INgApp<?>> appClass,
+            Map<String, String> namedAssets,
+            INgApp<?> app,
+            ObjectMapper om)
+            throws IOException {
         currentAppFile.set(currentApp);
         CallScoper scoper = IGuiceContext.get(CallScoper.class);
         boolean scopeStarted = false;
-        try
-        {
+        try {
             // only take ownership of the scope when this call actually created it
-            if (Vertx.currentContext() != null && !scoper.isStartedScope())
-            {
+            if (Vertx.currentContext() != null && !scoper.isStartedScope()) {
                 scoper.enter();
                 scopeStarted = true;
             }
             log.trace("Registering Assets...");
             List<String> assetList = AppUtils.getAssetList(appClass);
-            if (assetList != null)
-            {
+            if (assetList != null) {
                 assetStringBuilder.addAll(assetList);
             }
             @SuppressWarnings({"rawtypes", "unchecked"})
             Set<RenderedAssets> renderedAssets = IGuiceContext.loaderToSet(ServiceLoader.load(RenderedAssets.class));
-            for (RenderedAssets<?> renderedAsset : renderedAssets)
-            {
-                for (String asset : renderedAsset.assets())
-                {
+            for (RenderedAssets<?> renderedAsset : renderedAssets) {
+                for (String asset : renderedAsset.assets()) {
                     namedAssets.put(asset, asset);
                 }
             }
@@ -311,7 +271,7 @@ public class AssetManager
             assetStringBuilder.addAll(app.assets());
             StringBuilder assetsAngular19 = new StringBuilder();
             assetsAngular19.append("""
-                    
+
                                 [
                                   {
                                     "glob": "**/*",
@@ -321,22 +281,19 @@ public class AssetManager
                     """);
             assetStringBuilder.removeIf(stylesGlobal::contains);
 
-            String angularTemplate = IOUtils.toString(Objects.requireNonNull(ResourceLocator.class.getResourceAsStream("angular.json")), UTF_8);
+            String angularTemplate = IOUtils.toString(
+                    Objects.requireNonNull(ResourceLocator.class.getResourceAsStream("angular.json")), UTF_8);
 
             angularTemplate = angularTemplate.replace("/*BuildAssets*/", assetsAngular19);
 
             // Convert stylesGlobal to JSON string manually
             StringBuilder stylesJson = new StringBuilder("[");
             int styleCount = 0;
-            for (String style : stylesGlobal)
-            {
-                if (styleCount > 0)
-                {
+            for (String style : stylesGlobal) {
+                if (styleCount > 0) {
                     stylesJson.append(",");
                 }
-                stylesJson.append("\n  \"")
-                          .append(style.replace("\"", "\\\""))
-                          .append("\"");
+                stylesJson.append("\n  \"").append(style.replace("\"", "\\\"")).append("\"");
                 styleCount++;
             }
             stylesJson.append("\n]");
@@ -345,15 +302,14 @@ public class AssetManager
             // Convert scripts to JSON string manually
             StringBuilder scriptsJson = new StringBuilder("[");
             int scriptCount = 0;
-            for (String script : scripts)
-            {
-                if (scriptCount > 0)
-                {
+            for (String script : scripts) {
+                if (scriptCount > 0) {
                     scriptsJson.append(",");
                 }
-                scriptsJson.append("\n  \"")
-                           .append(script.replace("\"", "\\\""))
-                           .append("\"");
+                scriptsJson
+                        .append("\n  \"")
+                        .append(script.replace("\"", "\\\""))
+                        .append("\"");
                 scriptCount++;
             }
             scriptsJson.append("\n]");
@@ -365,22 +321,14 @@ public class AssetManager
 
             File angularFile = AppUtils.getAngularJsonPath(appClass, true);
             FileUtils.writeStringToFile(angularFile, angularTemplate, UTF_8, false);
-        }
-        catch (IOException | RuntimeException e)
-        {
+        } catch (IOException | RuntimeException e) {
             log.error("Unable to write out angular.json file", e);
             throw e;
-        }
-        finally
-        {
-            if (scopeStarted && scoper.isStartedScope())
-            {
-                try
-                {
+        } finally {
+            if (scopeStarted && scoper.isStartedScope()) {
+                try {
                     scoper.exit();
-                }
-                catch (IllegalStateException alreadyExited)
-                {
+                } catch (IllegalStateException alreadyExited) {
                     log.trace("Call scope already exited while rendering the angular application files");
                 }
             }

@@ -64,20 +64,23 @@ public class TypeScriptCodeValidatorTest {
         System.out.println("[DEBUG_LOG] Testing validateTypeScript");
 
         // Create some TypeScript code with issues to validate
-        String typeScript = "import {Component} from '@angular/core'\n" +
-                "import {Component} from '@angular/core'\n" + // Duplicate import
-                "\n" +
-                "@Component({\n" +
-                "  selector: 'app-test',\n" +
-                "  templateUrl: './test.component.html',\n" +
-                "  styleUrls: ['./test.component.scss'],\n" +
-                "})\n" + // Trailing comma
-                "export class TestComponent {\n" +
-                "  title = 'Test Component'\n" + // Missing semicolon
-                "  constructor() {\n" +
-                "    console.log('Test Component initialized')\n" + // Missing semicolon
-                "  }\n" +
-                "}\n";
+        String typeScript = "import {Component} from '@angular/core'\n" + "import {Component} from '@angular/core'\n"
+                + // Duplicate import
+                "\n"
+                + "@Component({\n"
+                + "  selector: 'app-test',\n"
+                + "  templateUrl: './test.component.html',\n"
+                + "  styleUrls: ['./test.component.scss'],\n"
+                + "})\n"
+                + // Trailing comma
+                "export class TestComponent {\n"
+                + "  title = 'Test Component'\n"
+                + // Missing semicolon
+                "  constructor() {\n"
+                + "    console.log('Test Component initialized')\n"
+                + // Missing semicolon
+                "  }\n"
+                + "}\n";
 
         // Validate the TypeScript code
         String validatedTypeScript = codeValidator.validateTypeScript(typeScript, testComponent);
@@ -101,24 +104,28 @@ public class TypeScriptCodeValidatorTest {
         System.out.println("[DEBUG_LOG] Testing fixMissingSemicolons");
 
         // Create some TypeScript code with missing semicolons
-        String typeScript = "import {Component} from '@angular/core'\n" +
-                "\n" +
-                "@Component({\n" +
-                "  selector: 'app-test',\n" +
-                "  templateUrl: './test.component.html',\n" +
-                "  styleUrls: ['./test.component.scss']\n" +
-                "})\n" +
-                "export class TestComponent {\n" +
-                "  title = 'Test Component'\n" + // Missing semicolon
-                "  count = 0\n" + // Missing semicolon
-                "  constructor() {\n" +
-                "    console.log('Test Component initialized')\n" + // Missing semicolon
-                "    this.increment()\n" + // Missing semicolon
-                "  }\n" +
-                "  increment() {\n" +
-                "    this.count++\n" + // Missing semicolon
-                "  }\n" +
-                "}\n";
+        String typeScript = "import {Component} from '@angular/core'\n" + "\n"
+                + "@Component({\n"
+                + "  selector: 'app-test',\n"
+                + "  templateUrl: './test.component.html',\n"
+                + "  styleUrls: ['./test.component.scss']\n"
+                + "})\n"
+                + "export class TestComponent {\n"
+                + "  title = 'Test Component'\n"
+                + // Missing semicolon
+                "  count = 0\n"
+                + // Missing semicolon
+                "  constructor() {\n"
+                + "    console.log('Test Component initialized')\n"
+                + // Missing semicolon
+                "    this.increment()\n"
+                + // Missing semicolon
+                "  }\n"
+                + "  increment() {\n"
+                + "    this.count++\n"
+                + // Missing semicolon
+                "  }\n"
+                + "}\n";
 
         // Fix missing semicolons
         String fixedTypeScript = codeValidator.fixMissingSemicolons(typeScript);
@@ -133,9 +140,12 @@ public class TypeScriptCodeValidatorTest {
         System.out.println("[DEBUG_LOG] " + fixedTypeScript);
 
         // Verify that missing semicolons were added
-        Assertions.assertTrue(fixedTypeScript.contains("title = 'Test Component';"), "Missing semicolons should be added");
+        Assertions.assertTrue(
+                fixedTypeScript.contains("title = 'Test Component';"), "Missing semicolons should be added");
         Assertions.assertTrue(fixedTypeScript.contains("count = 0;"), "Missing semicolons should be added");
-        Assertions.assertTrue(fixedTypeScript.contains("console.log('Test Component initialized');"), "Missing semicolons should be added");
+        Assertions.assertTrue(
+                fixedTypeScript.contains("console.log('Test Component initialized');"),
+                "Missing semicolons should be added");
         Assertions.assertTrue(fixedTypeScript.contains("this.increment();"), "Missing semicolons should be added");
         Assertions.assertTrue(fixedTypeScript.contains("this.count++;"), "Missing semicolons should be added");
     }
@@ -145,21 +155,22 @@ public class TypeScriptCodeValidatorTest {
         System.out.println("[DEBUG_LOG] Testing fixDuplicateImports");
 
         // Create some TypeScript code with duplicate imports
-        String typeScript = "import {Component} from '@angular/core'\n" +
-                "import {Injectable} from '@angular/core'\n" +
-                "import {Component} from '@angular/core'\n" + // Duplicate import
-                "import {OnInit} from '@angular/core'\n" +
-                "import {Injectable} from '@angular/core'\n" + // Duplicate import
-                "\n" +
-                "@Component({\n" +
-                "  selector: 'app-test',\n" +
-                "  templateUrl: './test.component.html',\n" +
-                "  styleUrls: ['./test.component.scss']\n" +
-                "})\n" +
-                "export class TestComponent implements OnInit {\n" +
-                "  constructor() {}\n" +
-                "  ngOnInit() {}\n" +
-                "}\n";
+        String typeScript = "import {Component} from '@angular/core'\n" + "import {Injectable} from '@angular/core'\n"
+                + "import {Component} from '@angular/core'\n"
+                + // Duplicate import
+                "import {OnInit} from '@angular/core'\n"
+                + "import {Injectable} from '@angular/core'\n"
+                + // Duplicate import
+                "\n"
+                + "@Component({\n"
+                + "  selector: 'app-test',\n"
+                + "  templateUrl: './test.component.html',\n"
+                + "  styleUrls: ['./test.component.scss']\n"
+                + "})\n"
+                + "export class TestComponent implements OnInit {\n"
+                + "  constructor() {}\n"
+                + "  ngOnInit() {}\n"
+                + "}\n";
 
         // Fix duplicate imports
         String fixedTypeScript = codeValidator.fixDuplicateImports(typeScript);
@@ -188,24 +199,26 @@ public class TypeScriptCodeValidatorTest {
         System.out.println("[DEBUG_LOG] Testing fixTrailingCommas");
 
         // Create some TypeScript code with trailing commas
-        String typeScript = "import {Component} from '@angular/core'\n" +
-                "\n" +
-                "@Component({\n" +
-                "  selector: 'app-test',\n" +
-                "  templateUrl: './test.component.html',\n" +
-                "  styleUrls: ['./test.component.scss'],\n" + // Trailing comma
-                "})\n" +
-                "export class TestComponent {\n" +
-                "  items = [\n" +
-                "    'item1',\n" +
-                "    'item2',\n" +
-                "    'item3',\n" + // Trailing comma
-                "  ]\n" +
-                "  config = {\n" +
-                "    name: 'Test',\n" +
-                "    value: 123,\n" + // Trailing comma
-                "  }\n" +
-                "}\n";
+        String typeScript = "import {Component} from '@angular/core'\n" + "\n"
+                + "@Component({\n"
+                + "  selector: 'app-test',\n"
+                + "  templateUrl: './test.component.html',\n"
+                + "  styleUrls: ['./test.component.scss'],\n"
+                + // Trailing comma
+                "})\n"
+                + "export class TestComponent {\n"
+                + "  items = [\n"
+                + "    'item1',\n"
+                + "    'item2',\n"
+                + "    'item3',\n"
+                + // Trailing comma
+                "  ]\n"
+                + "  config = {\n"
+                + "    name: 'Test',\n"
+                + "    value: 123,\n"
+                + // Trailing comma
+                "  }\n"
+                + "}\n";
 
         // Fix trailing commas
         String fixedTypeScript = codeValidator.fixTrailingCommas(typeScript);
@@ -220,12 +233,14 @@ public class TypeScriptCodeValidatorTest {
         System.out.println("[DEBUG_LOG] " + fixedTypeScript);
 
         // Verify that trailing commas were removed
-        Assertions.assertFalse(fixedTypeScript.contains("styleUrls: ['./test.component.scss'],"), "Trailing commas should be removed");
-        Assertions.assertTrue(fixedTypeScript.contains("styleUrls: ['./test.component.scss']"), "Trailing commas should be removed");
-        
+        Assertions.assertFalse(
+                fixedTypeScript.contains("styleUrls: ['./test.component.scss'],"), "Trailing commas should be removed");
+        Assertions.assertTrue(
+                fixedTypeScript.contains("styleUrls: ['./test.component.scss']"), "Trailing commas should be removed");
+
         Assertions.assertFalse(fixedTypeScript.contains("'item3',"), "Trailing commas should be removed");
         Assertions.assertTrue(fixedTypeScript.contains("'item3'"), "Trailing commas should be removed");
-        
+
         Assertions.assertFalse(fixedTypeScript.contains("value: 123,"), "Trailing commas should be removed");
         Assertions.assertTrue(fixedTypeScript.contains("value: 123"), "Trailing commas should be removed");
     }
@@ -235,24 +250,23 @@ public class TypeScriptCodeValidatorTest {
         System.out.println("[DEBUG_LOG] Testing formatTypeScript");
 
         // Create some TypeScript code with formatting issues
-        String typeScript = "import {Component} from '@angular/core';\n" +
-                "\n" +
-                "@Component({\n" +
-                "selector: 'app-test',\n" +
-                "templateUrl: './test.component.html',\n" +
-                "styleUrls: ['./test.component.scss']\n" +
-                "})\n" +
-                "export class TestComponent {\n" +
-                "title = 'Test Component';\n" +
-                "constructor() {\n" +
-                "console.log('Test Component initialized');\n" +
-                "}\n" +
-                "increment() {\n" +
-                "let count = 0;\n" +
-                "count++;\n" +
-                "return count;\n" +
-                "}\n" +
-                "}\n";
+        String typeScript = "import {Component} from '@angular/core';\n" + "\n"
+                + "@Component({\n"
+                + "selector: 'app-test',\n"
+                + "templateUrl: './test.component.html',\n"
+                + "styleUrls: ['./test.component.scss']\n"
+                + "})\n"
+                + "export class TestComponent {\n"
+                + "title = 'Test Component';\n"
+                + "constructor() {\n"
+                + "console.log('Test Component initialized');\n"
+                + "}\n"
+                + "increment() {\n"
+                + "let count = 0;\n"
+                + "count++;\n"
+                + "return count;\n"
+                + "}\n"
+                + "}\n";
 
         // Format the TypeScript code
         String formattedTypeScript = codeValidator.formatTypeScript(typeScript);
@@ -266,7 +280,9 @@ public class TypeScriptCodeValidatorTest {
         System.out.println("[DEBUG_LOG] Formatted TypeScript:");
         System.out.println("[DEBUG_LOG] " + formattedTypeScript);
 
-        Assertions.assertEquals(typeScript, formattedTypeScript,
+        Assertions.assertEquals(
+                typeScript,
+                formattedTypeScript,
                 "Formatting must not alter generated TypeScript until a syntax-aware formatter is available");
     }
 

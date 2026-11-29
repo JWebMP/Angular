@@ -13,41 +13,38 @@ import java.util.Map;
 @Getter
 @Setter
 @NgComponentReference(RouterModuleConfig.class)
-public class RouterLink extends Link<RouterLink>
-{
+public class RouterLink extends Link<RouterLink> {
     private String location;
     private Map<String, Object> params;
     private Map<String, Object> state;
 
-    public RouterLink(String location)
-    {
+    public RouterLink(String location) {
         this(location, null, null);
     }
 
     @SneakyThrows
     @Override
-    public void init()
-    {
-        if (!isInitialized())
-        {
+    public void init() {
+        if (!isInitialized()) {
             addAttribute("[routerLink]", location.startsWith("!") ? location : "['" + location + "']");
-            if (state != null && !state.isEmpty())
-            {
-                addAttribute("[state]", IJsonRepresentation.getObjectMapper().writeValueAsString(state)
-                        .replace('\'', ' ')
-                        .replace('\"', ' ')
-                );
+            if (state != null && !state.isEmpty()) {
+                addAttribute(
+                        "[state]",
+                        IJsonRepresentation.getObjectMapper()
+                                .writeValueAsString(state)
+                                .replace('\'', ' ')
+                                .replace('\"', ' '));
             }
-            if (params != null && !params.isEmpty())
-            {
-                addAttribute("[queryParams]", IJsonRepresentation.getObjectMapper().writeValueAsString(params)
-                        .replace('\'', ' ')
-                        .replace('\"', ' ')
-                );
+            if (params != null && !params.isEmpty()) {
+                addAttribute(
+                        "[queryParams]",
+                        IJsonRepresentation.getObjectMapper()
+                                .writeValueAsString(params)
+                                .replace('\'', ' ')
+                                .replace('\"', ' '));
                 addAttribute("queryParamsHandling", "merge");
             }
         }
         super.init();
     }
-
 }

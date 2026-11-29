@@ -39,16 +39,16 @@ public class ComponentProcessor {
         // Initialize the package filters after app is set
         this.packageFilter = a -> {
             String packageName = a.getPackageName();
-            return packageName.startsWith("com.jwebmp") ||
-                    packageName.startsWith("com.guicedee") ||
-                    packageName.startsWith(app.getClass().getPackageName());
+            return packageName.startsWith("com.jwebmp")
+                    || packageName.startsWith("com.guicedee")
+                    || packageName.startsWith(app.getClass().getPackageName());
         };
 
         this.packageFilterClassInfo = a -> {
             String packageName = a.getPackageName();
-            return packageName.startsWith("com.jwebmp") ||
-                    packageName.startsWith("com.guicedee") ||
-                    packageName.startsWith(app.getClass().getPackageName());
+            return packageName.startsWith("com.jwebmp")
+                    || packageName.startsWith("com.guicedee")
+                    || packageName.startsWith(app.getClass().getPackageName());
         };
     }
 

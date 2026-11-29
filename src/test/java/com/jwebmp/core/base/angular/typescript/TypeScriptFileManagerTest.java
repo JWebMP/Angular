@@ -54,7 +54,7 @@ public class TypeScriptFileManagerTest {
         // Initialize the dependencies
         codeGenerator = new TypeScriptCodeGenerator(testApp);
         codeValidator = new TypeScriptCodeValidator();
-        
+
         // Initialize the file manager
         fileManager = new TypeScriptFileManager(testApp, codeGenerator, codeValidator);
     }
@@ -79,9 +79,10 @@ public class TypeScriptFileManagerTest {
         File filePath = fileManager.getComponentFilePath(testComponent);
 
         // Verify the file path is not null
-        System.out.println("[DEBUG_LOG] Component file path: " + (filePath != null ? filePath.getAbsolutePath() : "null"));
+        System.out.println(
+                "[DEBUG_LOG] Component file path: " + (filePath != null ? filePath.getAbsolutePath() : "null"));
         Assertions.assertNotNull(filePath);
-        
+
         // Verify the file path has the correct extension
         Assertions.assertTrue(filePath.getPath().endsWith(".ts"));
     }
@@ -108,10 +109,10 @@ public class TypeScriptFileManagerTest {
         // Verify the file is not null
         System.out.println("[DEBUG_LOG] Written file: " + (file != null ? file.getAbsolutePath() : "null"));
         Assertions.assertNotNull(file);
-        
+
         // Verify the file exists
         Assertions.assertTrue(file.exists());
-        
+
         // Verify the file has content
         String content = Files.readString(file.toPath());
         System.out.println("[DEBUG_LOG] File content: " + content);
@@ -135,12 +136,12 @@ public class TypeScriptFileManagerTest {
         if (component != null) {
             components.add(component);
         }
-        
+
         INgModule<?> module = findTestComponent(INgModule.class);
         if (module != null) {
             components.add(module);
         }
-        
+
         if (components.isEmpty()) {
             System.out.println("[DEBUG_LOG] No test components found. Skipping test.");
             return;
@@ -152,11 +153,12 @@ public class TypeScriptFileManagerTest {
         // Verify the result is not empty
         System.out.println("[DEBUG_LOG] Processed " + result.size() + " components");
         Assertions.assertFalse(result.isEmpty());
-        
+
         // Verify each component has a file
         for (Map.Entry<IComponent<?>, File> entry : result.entrySet()) {
-            System.out.println("[DEBUG_LOG] Component: " + entry.getKey().getClass().getSimpleName() + 
-                              ", File: " + entry.getValue().getAbsolutePath());
+            System.out.println(
+                    "[DEBUG_LOG] Component: " + entry.getKey().getClass().getSimpleName() + ", File: "
+                            + entry.getValue().getAbsolutePath());
             Assertions.assertNotNull(entry.getValue());
             Assertions.assertTrue(entry.getValue().exists());
         }
@@ -180,13 +182,13 @@ public class TypeScriptFileManagerTest {
 
         // Get the file path for the component to populate the cache
         File filePath1 = fileManager.getComponentFilePath(testComponent);
-        
+
         // Clear the cache for the component
         fileManager.clearFilePathCache(testComponent);
-        
+
         // Get the file path again
         File filePath2 = fileManager.getComponentFilePath(testComponent);
-        
+
         // Verify the file paths are the same (since the component hasn't changed)
         Assertions.assertEquals(filePath1.getAbsolutePath(), filePath2.getAbsolutePath());
     }
@@ -200,7 +202,8 @@ public class TypeScriptFileManagerTest {
             Assertions.assertNotNull(component, "Annotated component must be available");
             return componentType.cast(component);
         }
-        for (io.github.classgraph.ClassInfo classInfo : IGuiceContext.instance().getScanResult().getAllClasses()) {
+        for (io.github.classgraph.ClassInfo classInfo :
+                IGuiceContext.instance().getScanResult().getAllClasses()) {
             try {
                 Class<?> aClass = ClassLoading.loadClass(classInfo);
                 if (componentType.isAssignableFrom(aClass) && !aClass.isInterface() && !aClass.isAnnotation()) {

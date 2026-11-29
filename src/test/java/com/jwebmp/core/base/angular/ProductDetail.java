@@ -9,13 +9,9 @@ import com.jwebmp.core.base.html.*;
 
 @NgComponent(value = "product-detail")
 @NgRoutable(path = "products")
-public class ProductDetail extends DivSimple<ProductDetail>
-		implements INgComponent<ProductDetail>
-{
-	@Inject
-	public void initialize()
-	{
-		add(new ProductDetailPart());
-	}
-	
+public class ProductDetail extends DivSimple<ProductDetail> implements INgComponent<ProductDetail> {
+    @Inject
+    public void initialize() {
+        add(new ProductDetailPart());
+    }
 }
