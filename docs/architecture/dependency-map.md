@@ -9,7 +9,7 @@ graph TD
 
     subgraph Runtime["Runtime Environment"]
         vertx[Vert.x 5 HTTP + Event Bus + STOMP]
-        guice[GuicedEE Core / Client / Web / WebSocket]
+        guice[Guiced Core / Client / Web / WebSocket]
         angularSpa[Angular 21 SPA dist/ assets]
         listeners[IGuicedWebSocket listeners]
     end

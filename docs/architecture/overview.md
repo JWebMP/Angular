@@ -8,7 +8,7 @@
 
 ## Dependencies & integrations (current evidence)
 
-- Internal: JWebMP Core + TypeScript client annotations; GuicedEE scanning (core/client/web/websocket); Lombok `@Log4j2`; Apache Commons IO/Text; ClassGraph; Jackson; CRTP fluent API strategy.
+- Internal: JWebMP Core + TypeScript client annotations; Guiced scanning (core/client/web/websocket); Lombok `@Log4j2`; Apache Commons IO/Text; ClassGraph; Jackson; CRTP fluent API strategy.
 - External runtime: Vert.x 5 (HTTP, event bus, STOMP bridge); Angular 21 SPA runtime built from generated TS; BrowserStack/Java Micro Harness noted for testing but not yet wired.
 - Build: Maven (Java 25 LTS); flatten-maven-plugin; moditect disabled via property; JPMS module-info present.
 - Tests: JUnit Jupiter exists; Angular generation and Vert.x runtime flows are not exercised in current tests.
@@ -22,7 +22,7 @@
 
 ## Glossary composition plan (topic-first)
 
-- Root `GLOSSARY.md` indexes topic glossaries from `rules/` (Java 25, Angular 21, TypeScript, JWebMP Core/Client/TypeScript, GuicedEE Core/Client/Web/WebSocket, Vert.x 5, Lombok CRTP, Log4j2, Jacoco, GitHub Actions).
+- Root `GLOSSARY.md` indexes topic glossaries from `rules/` (Java 25, Angular 21, TypeScript, JWebMP Core/Client/TypeScript, Guiced Core/Client/Web/WebSocket, Vert.x 5, Lombok CRTP, Log4j2, Jacoco, GitHub Actions).
 - Prompt Language Alignment to mirror locally: CRTP fluent setter rules (no Lombok `@Builder` for fluent types), Log4j2 logging, Angular naming for routes/components/modules, Vert.x STOMP endpoint naming (`/toBus.*`, `/toStomp.*`).
 - Host projects should link back to topic glossaries rather than duplicating definitions; only enforced mappings (e.g., CRTP terminology) are copied into the root glossary.
 

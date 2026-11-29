@@ -136,7 +136,7 @@ public class ComponentProcessorTest {
         
         // Test the package filter with different packages
         Assertions.assertTrue(packageFilter.test(INgComponent.class), "Package filter should accept JWebMP classes");
-        Assertions.assertTrue(packageFilter.test(IGuiceContext.class), "Package filter should accept GuicedEE classes");
+        Assertions.assertTrue(packageFilter.test(IGuiceContext.class), "Package filter should accept Guiced classes");
         Assertions.assertTrue(packageFilter.test(testApp.getClass()), "Package filter should accept app classes");
         Assertions.assertFalse(packageFilter.test(String.class), "Package filter should reject non-JWebMP, non-GuicedEE, non-app classes");
     }
@@ -164,7 +164,7 @@ public class ComponentProcessorTest {
         }
         
         if (guicedeeClassInfo != null) {
-            Assertions.assertTrue(packageFilterClassInfo.test(guicedeeClassInfo), "Package filter should accept GuicedEE class infos");
+            Assertions.assertTrue(packageFilterClassInfo.test(guicedeeClassInfo), "Package filter should accept Guiced class infos");
         }
         
         if (appClassInfo != null) {

@@ -7,7 +7,7 @@ import com.jwebmp.core.base.angular.client.services.interfaces.INgDataType;
 
 /**
  * A test data type (injectable class) that exposes fields and imports with onParent=true.
- * Similar to the real App class in the GuicedEE website.
+ * Similar to the real App class in the Guiced website.
  */
 @NgDataType(NgDataType.DataTypeClass.Class)
 @NgImportReference(value = "Injectable", reference = "@angular/core")

@@ -8,7 +8,7 @@ C4Context
     }
 
     System_Ext(jwebmpCore, "JWebMP Core", "Provides components, annotations, and CRTP fluent APIs")
-    System_Ext(guicedee, "GuicedEE", "Dependency injection and lifecycle (pre/post startup)")
+    System_Ext(guicedee, "Guiced", "Dependency injection and lifecycle (pre/post startup)")
     System_Ext(vertx, "Vert.x 5 HTTP + Event Bus", "HTTP server, STOMP bridge, WebSocket routing")
     System_Ext(ngClient, "Angular Client Generated", "Angular 21 SPA built from generated TS")
 

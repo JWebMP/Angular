@@ -459,7 +459,7 @@ mvn test
 
 ## 🔄 CI
 
-GitHub Actions workflow at `.github/workflows/maven-package.yml` (GuicedEE shared workflow).
+GitHub Actions workflow at `.github/workflows/maven-package.yml` (Guiced shared workflow).
 
 Required secrets: `USERNAME`, `USER_TOKEN`, `SONA_USERNAME`, `SONA_PASSWORD`.
 
