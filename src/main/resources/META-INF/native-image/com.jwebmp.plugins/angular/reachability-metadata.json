@@ -1,0 +1,10 @@
+{
+  "reflection": [
+    {
+      "type": "com.jwebmp.core.base.angular.implementations.AngularTSPostStartup",
+      "fields": [
+        { "name": "vertx" }
+      ]
+    }
+  ]
+}

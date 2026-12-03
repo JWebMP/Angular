@@ -440,6 +440,13 @@ com.jwebmp.core.angular
  └── org.mapstruct                        (DTO mapping — annotation processor)
 ```
 
+## Native startup
+
+Guice injects Vert.x into the `AngularTSPostStartup` service provider before
+the provider checks whether TypeScript generation is enabled. The plugin JAR
+ships Native Image reflection metadata for that field. A native consumer can
+therefore use the provider with a prebuilt Angular bundle.
+
 ## 🛠️ Build
 
 - **Java**: 25 LTS
