@@ -442,10 +442,10 @@ com.jwebmp.core.angular
 
 ## Native startup
 
-Guice injects Vert.x into the `AngularTSPostStartup` service provider before
-the provider checks whether TypeScript generation is enabled. The plugin JAR
-ships Native Image reflection metadata for that field. A native consumer can
-therefore use the provider with a prebuilt Angular bundle.
+Guice injects Vert.x into the `AngularTSPostStartup` lifecycle provider and the
+`AngularTSSiteBinder` router configurator. The plugin JAR registers the
+`vertx` field on each provider for native reflection. Both providers can run
+when an application serves a prebuilt Angular bundle.
 
 ## 🛠️ Build
 
