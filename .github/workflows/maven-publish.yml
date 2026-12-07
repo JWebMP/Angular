@@ -49,6 +49,32 @@ jobs:
             ]
       - name: Verify
         run: mvn -B -U verify -Pcoverage
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24.22.1'
+      - name: Generate browser qualification fixture
+        env:
+          JWEBMP_PROCESS_ANGULAR_TS: 'false'
+        run: >-
+          mvn -B -ntp -Pbrowser-qualification -Dtest=GeneratedBrowserFixtureTest -DHTTP_ENABLED=false -DHTTPS_ENABLED=false
+          "-Djwebmp.outputDirectory=$PWD/target/browser-qualification" test
+      - name: Verify generated browser fixture
+        working-directory: target/browser-qualification/webroot/qualification-app
+        timeout-minutes: 8
+        shell: bash
+        env:
+          NG_CLI_ANALYTICS: 'false'
+        run: |
+          set -euo pipefail
+          export CHROME_BIN="$(command -v google-chrome)"
+          "$CHROME_BIN" --version
+          node --version
+          npm install --no-audit --no-fund
+          npm ls @angular/core @angular/cli karma
+          npm run build
+          npx --no-install ng test --watch=false --browsers=ChromeHeadless | tee browser-test.log
+          grep -E 'TOTAL: [1-9][0-9]* SUCCESS' browser-test.log
       - name: Publish Angular development snapshot
         if: github.event_name == 'push' && github.ref == 'refs/heads/master'
         shell: bash
