@@ -429,6 +429,13 @@ public class AngularAppSetup {
                 Objects.requireNonNull(ResourceLocator.class.getResourceAsStream("tsconfig.app.json")), UTF_8);
         FileUtils.writeStringToFile(tsconfigAppFile, tsconfigAppTemplate, UTF_8);
 
+        var specConfig = AppUtils.getAppPath(appClass).toPath().resolve("tsconfig.spec.json");
+        if (!AngularApplicationToolchain.enabled(appClass) && Files.notExists(specConfig)) {
+            try (var template = Objects.requireNonNull(ResourceLocator.class.getResourceAsStream("tsconfig.spec.json"))) {
+                Files.copy(template, specConfig);
+            }
+        }
+
         // Process .gitignore
         /*  File gitIgnoreFile = AppUtils.getGitIgnorePath(appClass, true);
         String gitIgnoreTemplate = IOUtils.toString(Objects.requireNonNull(ResourceLocator.class.getResourceAsStream(".gitignore")), UTF_8);
