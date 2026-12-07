@@ -36,6 +36,10 @@ jobs:
             ]
           repositories: >-
             [
+              {"id":"guicednet-releases","name":"Guiced public Maven releases","url":"https://maven.guiced.net/releases/",
+               "releases":{"enabled":"true"},"snapshots":{"enabled":"false"}},
+              {"id":"guicednet-snapshots","name":"Guiced public Maven snapshots","url":"https://maven.guiced.net/snapshots/",
+               "releases":{"enabled":"false"},"snapshots":{"enabled":"true"}},
               {"id":"packages","name":"packages","url":"https://maven.pkg.github.com/GuicedEE/Packages",
                "releases":{"enabled":"true"},"snapshots":{"enabled":"true"}},
               {"id":"packages_jwebmp","name":"packages_jwebmp","url":"https://maven.pkg.github.com/JWebMP/Packages",
