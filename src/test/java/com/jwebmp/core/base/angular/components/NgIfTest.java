@@ -3,26 +3,42 @@ package com.jwebmp.core.base.angular.components;
 import com.jwebmp.core.base.html.DivSimple;
 import org.junit.jupiter.api.Test;
 
+import java.util.regex.Pattern;
+
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 class NgIfTest {
 
     @Test
-    void renderHTML() {
+    void rendersIfAndElseBranches() {
         DivSimple<?> div = new DivSimple<>();
-        NgIf i = new NgIf("isTest");
-        i.add(new DivSimple<>("Display when true"));
-        div.add(i);
+        NgIf<?> conditional = new NgIf<>("isTest");
+        conditional.add(new DivSimple<>("Display when true"));
+        div.add(conditional);
         div.add(new NgElse<>().add("Display when false"));
-        System.out.println(div.toString(0));
+
+        String template = div.toString(0);
+
+        assertTrue(Pattern.compile("@if \\(isTest\\) \\{[^{}]*Display when true[^{}]*\\}\\s*"
+                        + "@else \\{[^{}]*Display when false[^{}]*\\}")
+                .matcher(template).find(),
+                () -> "Expected adjacent @if and @else blocks with their branch content:\n" + template);
     }
 
     @Test
-    void renderHTMLNgFor() {
+    void rendersForCollectionAndTrackWithoutUnsetAliases() {
         DivSimple<?> div = new DivSimple<>();
-        NgFor i = new NgFor("item", "items", "item.id");
-        i.setIndex(true);
-        i.setEven(true);
-        i.add(new DivSimple<>("Display for each true"));
-        div.add(i);
-        System.out.println(div.toString(0));
+        NgFor<?> loop = new NgFor<>("item", "items", "item.id");
+        loop.setIndex(true);
+        loop.setEven(true);
+        loop.add(new DivSimple<>("Display for each true"));
+        div.add(loop);
+
+        String template = div.toString(0);
+
+        assertTrue(Pattern.compile("@for \\(item of items; track item\\.id; let index = \\$index; let even = \\$even\\) "
+                        + "\\{[^{}]*Display for each true[^{}]*\\}")
+                .matcher(template).find(),
+                () -> "Expected @for over items tracked by item.id, with index and even aliases and loop content:\n" + template);
     }
 }
