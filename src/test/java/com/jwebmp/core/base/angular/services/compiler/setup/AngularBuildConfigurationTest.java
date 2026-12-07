@@ -158,6 +158,19 @@ class AngularBuildConfigurationTest {
     }
 
     @Test
+    void browserTestsUseTheGeneratedAssetsStylesAndScripts() throws IOException {
+        JsonNode workspace = render(Defaults.class);
+        JsonNode build = workspace.at(BUILD + "/options");
+        JsonNode test = workspace.at("/projects/JWebMP/architect/test/options");
+
+        assertEquals("tsconfig.spec.json", test.path("tsConfig").asString());
+        assertEquals("zone.js/testing", test.path("polyfills").get(1).asString());
+        assertEquals(build.path("assets"), test.path("assets"));
+        assertEquals(build.path("styles"), test.path("styles"));
+        assertEquals(build.path("scripts"), test.path("scripts"));
+    }
+
+    @Test
     void appliesIndependentTypedOptionsWithoutChangingOtherWorkspaceSettings() throws IOException {
         JsonNode root = render(Custom.class);
         JsonNode production = root.at(CONFIG + "/production");
