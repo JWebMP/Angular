@@ -1,0 +1,12 @@
+JWebMP angular
+Copyright (c) JWebMP contributors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This plugin declares the following third-party libraries as npm dependencies. They are
+downloaded by the application build and are not redistributed in this artifact; each remains
+under its own licence.
+
+  @angular/router - MIT - https://github.com/angular/angular/tree/main/packages/router
+  @types/sockjs-client - MIT - https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/sockjs-client
+  sockjs-client - MIT - http://sockjs.org
