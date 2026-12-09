@@ -21,7 +21,7 @@ class NpmCommandFailureTest {
 
     @Test
     void failedInstallStopsStandardWorkspaceBuild() throws Exception {
-        Files.writeString(directory.resolve("package.json"), "{\"devDependencies\":{\"@angular/build\":\"22.2.4\"}}");
+        Files.writeString(directory.resolve("package.json"), "{\"devDependencies\":{\"@angular/build\":\"22.3.0\"}}");
         assertCommandFails("install");
     }
 
@@ -29,7 +29,7 @@ class NpmCommandFailureTest {
     void failedProductionBuildStopsApplicationOnlyWorkspace() throws Exception {
         Files.writeString(
                 directory.resolve("package.json"),
-                "{\"devDependencies\":{\"@angular-devkit/architect\":\"0.2202.4\"}}");
+                "{\"devDependencies\":{\"@angular-devkit/architect\":\"0.2203.0\"}}");
         assertCommandFails("run", "build-prod");
     }
 

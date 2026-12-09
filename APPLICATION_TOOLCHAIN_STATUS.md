@@ -1,3 +1,15 @@
+## Current tooling selection — 9 December 2026
+
+Build and Architect are now pinned to @angular/build 22.3.0 and
+@angular-devkit/architect 0.2203.0 (AngularToolchainVersions in the TypeScript
+client). Verified against npm metadata: both resolve under strict peer
+resolution with Angular 22.3.2 and TypeScript 6.0.3 (the 22.2.5 WASM peer
+conflict is gone), and `npm audit` reports 0 vulnerabilities for the
+application toolchain, where 22.2.4 still reported the Vite advisories.
+TypeScript stays on ~6.0.0: @angular/build 22.3.0 declares the peer range
+`>=6.0 <6.1`, so TypeScript 7 (latest on npm) is blocked by Angular itself.
+The earlier notes below are historical.
+
 ## Current tooling selection — 3 November 2026
 
 Owner requested build 22.2.4 and matching Architect 0.2202.4 to avoid the

@@ -1,194 +1,184 @@
 package com.jwebmp.core.base.angular.services.compiler.assets;
 
-import com.guicedee.client.utils.ClassLoading;
-
-import tools.jackson.databind.ObjectMapper;
-import com.guicedee.client.IGuiceContext;
+import com.jwebmp.core.base.angular.AngularApp;
 import com.jwebmp.core.base.angular.client.AppUtils;
+import com.jwebmp.core.base.angular.client.annotations.angularconfig.NgScript;
+import com.jwebmp.core.base.angular.client.annotations.angularconfig.NgStyleSheet;
 import com.jwebmp.core.base.angular.client.services.interfaces.IComponent;
-import com.jwebmp.core.base.angular.client.services.interfaces.INgApp;
-import io.github.classgraph.ScanResult;
-import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.io.File;
-import java.io.IOException;
 import java.nio.file.Files;
-import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
-import static com.guicedee.modules.services.jsonrepresentation.ObjectBinderKeys.DefaultObjectMapper;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Tests for the AssetManager class
+ * Drives the real {@link AssetManager} against {@link NgScript} and {@link NgStyleSheet} annotations that are
+ * discovered on the classpath, and checks the ordering, naming and replacement rules plus the generated angular.json.
  */
-public class AssetManagerTest {
-    private AssetManager assetManager;
-    private INgApp<?> testApp;
-    private ScanResult scanResult;
+class AssetManagerTest {
+    private static final String PREFIX = "node_modules/assetfix/";
 
-    @TempDir
-    Path tempDir;
+    // ---- script fixtures, sort orders chosen so that they cannot clash with a real plugin
+    @NgScript(value = PREFIX + "late.js", sortOrder = 9100)
+    static class LateScript {}
 
-    @BeforeEach
-    public void setup() {
-        // Get the scan result
-        scanResult = IGuiceContext.instance().getScanResult();
+    @NgScript(value = PREFIX + "early.js", sortOrder = 9000)
+    static class EarlyScript {}
 
-        // Find a test app to use
-        for (io.github.classgraph.ClassInfo classInfo : scanResult.getAllClasses()) {
-            try {
-                Class<?> aClass = ClassLoading.loadClass(classInfo);
-                if (INgApp.class.isAssignableFrom(aClass) && !aClass.isInterface()) {
-                    testApp = (INgApp<?>) IGuiceContext.get(aClass);
-                    break;
-                }
-            } catch (Exception e) {
-                // Continue to next class
+    /** Two named entries for the same library: the later one wins but keeps the first one's position. */
+    @NgScript(value = PREFIX + "lib-1.0.js", name = "assetfix-lib", sortOrder = 9010)
+    @NgScript(value = PREFIX + "lib-2.0.js", name = "assetfix-lib", sortOrder = 9020)
+    static class VersionedScripts {}
+
+    /** Replaces the early script by key; the replacement also appears under its own key. */
+    @NgScript(value = PREFIX + "replacement.js", sortOrder = 9030, replaces = PREFIX + "early.js")
+    static class ReplacingScript {}
+
+    // ---- stylesheet fixtures
+    @NgStyleSheet(value = PREFIX + "b.css", sortOrder = 9100)
+    static class StyleB {}
+
+    @NgStyleSheet(value = PREFIX + "a.css", sortOrder = 9000)
+    static class StyleA {}
+
+    @NgStyleSheet(value = PREFIX + "theme-light.css", name = "assetfix-theme", sortOrder = 9050)
+    @NgStyleSheet(value = PREFIX + "theme-dark.css", name = "assetfix-theme", sortOrder = 9060)
+    static class ThemedStyles {}
+
+    @NgStyleSheet(value = PREFIX + "override-b.css", sortOrder = 9070, replaces = PREFIX + "b.css")
+    static class ReplacingStyle {}
+
+    private static List<String> fixtures(Iterable<String> all) {
+        List<String> result = new ArrayList<>();
+        for (String entry : all) {
+            if (entry.startsWith(PREFIX)) {
+                result.add(entry.substring(PREFIX.length()));
             }
         }
+        return result;
+    }
 
-        if (testApp == null) {
-            System.out.println("[DEBUG_LOG] No test app found. Skipping tests.");
-            return;
-        }
-
-        // Set up the currentAppFile ThreadLocal with the actual app path
-        File appPath = AppUtils.getAppPath((Class<? extends INgApp<?>>) testApp.getClass());
-        IComponent.getCurrentAppFile().set(appPath);
-        System.out.println("[DEBUG_LOG] Set currentAppFile to: " + appPath.getAbsolutePath());
-
-        // Initialize the asset manager
-        assetManager = new AssetManager(testApp);
+    private static AssetManager manager() {
+        IComponent.getCurrentAppFile().set(AppUtils.getAppPath(AngularApp.class));
+        return new AssetManager(new AngularApp());
     }
 
     @Test
-    public void testProcessAssets() {
-        if (testApp == null) {
-            System.out.println("[DEBUG_LOG] No test app found. Skipping test.");
-            return;
-        }
+    void scriptsAreOrderedBySortOrderAndDuplicateNamesKeepTheLastValueAtTheFirstPosition() {
+        AssetManager manager = manager();
+        manager.processScripts();
 
-        System.out.println("[DEBUG_LOG] Testing processAssets");
-
-        // Process assets
-        Map<String, String> namedAssets = assetManager.processAssets();
-
-        // Verify the result is not null
-        Assertions.assertNotNull(namedAssets);
-        System.out.println("[DEBUG_LOG] Processed " + namedAssets.size() + " assets");
+        // early(9000) is replaced by replacement.js, the versioned library keeps one entry with the later file,
+        // and the replacement script contributes its own value once
+        assertEquals(
+                List.of("replacement.js", "lib-2.0.js", "late.js"),
+                fixtures(manager.getScripts()));
     }
 
     @Test
-    public void testProcessStylesheets() {
-        if (testApp == null) {
-            System.out.println("[DEBUG_LOG] No test app found. Skipping test.");
-            return;
-        }
+    void aReplacedScriptIsNoLongerLoadedAndNoOlderVersionLeaks() {
+        AssetManager manager = manager();
+        manager.processScripts();
 
-        System.out.println("[DEBUG_LOG] Testing processStylesheets");
-
-        // Process stylesheets
-        assetManager.processStylesheets();
-
-        // Verify the styles global set is not null
-        Set<String> stylesGlobal = assetManager.getStylesGlobal();
-        Assertions.assertNotNull(stylesGlobal);
-        System.out.println("[DEBUG_LOG] Processed " + stylesGlobal.size() + " stylesheets");
+        assertFalse(manager.getScripts().contains(PREFIX + "early.js"));
+        assertFalse(manager.getScripts().contains(PREFIX + "lib-1.0.js"));
     }
 
     @Test
-    public void testProcessScripts() {
-        if (testApp == null) {
-            System.out.println("[DEBUG_LOG] No test app found. Skipping test.");
-            return;
-        }
+    void stylesheetsUseTheSameOrderingNamingAndReplacementRules() {
+        AssetManager manager = manager();
+        manager.processStylesheets();
 
-        System.out.println("[DEBUG_LOG] Testing processScripts");
-
-        // Process scripts
-        assetManager.processScripts();
-
-        // Verify the scripts set is not null
-        Set<String> scripts = assetManager.getScripts();
-        Assertions.assertNotNull(scripts);
-        System.out.println("[DEBUG_LOG] Processed " + scripts.size() + " scripts");
+        assertEquals(
+                List.of("a.css", "theme-dark.css", "override-b.css"),
+                fixtures(manager.getStylesGlobal()));
+        assertFalse(manager.getStylesGlobal().contains(PREFIX + "b.css"));
+        assertFalse(manager.getStylesGlobal().contains(PREFIX + "theme-light.css"));
     }
 
     @Test
-    public void testRenderAngularApplicationFiles() throws IOException {
-        if (testApp == null) {
-            System.out.println("[DEBUG_LOG] No test app found. Skipping test.");
-            return;
-        }
+    void applicationStylesheetsAreAppendedUnderPublicAssetsAfterTheLibraryStylesheets() {
+        AssetManager manager = manager();
+        manager.processStylesheets();
 
-        System.out.println("[DEBUG_LOG] Testing renderAngularApplicationFiles");
-
-        // Get the app path
-        File appPath = AppUtils.getAppPath((Class<? extends INgApp<?>>) testApp.getClass());
-
-        // Process assets, stylesheets, and scripts first
-        Map<String, String> namedAssets = assetManager.processAssets();
-        assetManager.processStylesheets();
-        assetManager.processScripts();
-
-        // Get the object mapper
-        ObjectMapper om = IGuiceContext.get(DefaultObjectMapper);
-
-        // Render Angular application files
-        assetManager.renderAngularApplicationFiles(
-                appPath, (Class<? extends INgApp<?>>) testApp.getClass(), namedAssets, testApp, om);
-
-        // Verify the angular.json file was created
-        File angularJsonFile = AppUtils.getAngularJsonPath((Class<? extends INgApp<?>>) testApp.getClass(), false);
-        System.out.println("[DEBUG_LOG] angular.json file path: " + angularJsonFile.getAbsolutePath());
-        Assertions.assertTrue(angularJsonFile.exists());
-
-        // Verify the file has content
-        String content = Files.readString(angularJsonFile.toPath());
-        System.out.println("[DEBUG_LOG] angular.json content length: " + content.length());
-        Assertions.assertFalse(content.isEmpty());
-
-        // Verify it contains expected content
-        Assertions.assertTrue(content.contains("\"projects\""));
-        Assertions.assertTrue(content.contains("\"architect\""));
-        Assertions.assertTrue(content.contains("\"build\""));
+        List<String> styles = new ArrayList<>(manager.getStylesGlobal());
+        assertEquals("public/assets/testasset.css", styles.get(styles.size() - 1));
+        assertTrue(styles.indexOf(PREFIX + "a.css") < styles.indexOf("public/assets/testasset.css"));
     }
 
     @Test
-    public void testProcessResources() throws IOException {
-        if (testApp == null) {
-            System.out.println("[DEBUG_LOG] No test app found. Skipping test.");
-            return;
-        }
+    void theApplicationDeclaresNoScriptsOfItsOwnSoOnlyAnnotatedOnesAreEmitted() {
+        AssetManager manager = manager();
+        manager.processScripts();
 
-        System.out.println("[DEBUG_LOG] Testing processResources");
-
-        // Process resources
-        assetManager.processResources((Class<? extends INgApp<?>>) testApp.getClass(), scanResult);
-
-        // This test is more difficult to verify since it depends on resources in the classpath
-        // We'll just verify it doesn't throw an exception
-        Assertions.assertTrue(true);
+        assertTrue(manager.getScripts().stream().noneMatch(s -> s.startsWith("public/assets/")));
     }
 
     @Test
-    public void testProcessAppResources() throws IOException {
-        if (testApp == null) {
-            System.out.println("[DEBUG_LOG] No test app found. Skipping test.");
-            return;
+    void processingTwiceDoesNotDuplicateEntries() {
+        AssetManager manager = manager();
+        manager.processScripts();
+        manager.processScripts();
+        manager.processStylesheets();
+        manager.processStylesheets();
+
+        assertEquals(3, fixtures(manager.getScripts()).size());
+        assertEquals(3, fixtures(manager.getStylesGlobal()).size());
+    }
+
+    @Test
+    void angularJsonListsTheScriptsAndStylesInBothBuildTargets() throws Exception {
+        AssetManager manager = manager();
+        Map<String, String> namedAssets = manager.processAssets();
+        manager.processStylesheets();
+        manager.processScripts();
+        File appPath = AppUtils.getAppPath(AngularApp.class);
+
+        manager.renderAngularApplicationFiles(
+                appPath, AngularApp.class, namedAssets, new AngularApp(),
+                com.guicedee.client.IGuiceContext.get(
+                        com.guicedee.modules.services.jsonrepresentation.ObjectBinderKeys.DefaultObjectMapper));
+
+        File angularJson = AppUtils.getAngularJsonPath(AngularApp.class, false);
+        assertTrue(angularJson.exists());
+        JsonNode root = JsonMapper.builder().build().readTree(Files.readString(angularJson.toPath()));
+        JsonNode architect = root.at("/projects/JWebMP/architect");
+        assertFalse(architect.isMissingNode(), "workspace project is generated");
+
+        for (String target : List.of("build", "test")) {
+            JsonNode options = architect.at("/" + target + "/options");
+            if (options.isMissingNode()) {
+                continue;
+            }
+            List<String> scripts = new ArrayList<>();
+            options.at("/scripts").forEach(n -> scripts.add(n.asString()));
+            List<String> styles = new ArrayList<>();
+            options.at("/styles").forEach(n -> styles.add(n.asString()));
+            assertEquals(List.of("replacement.js", "lib-2.0.js", "late.js"), fixtures(scripts), target + " scripts");
+            assertEquals(List.of("a.css", "theme-dark.css", "override-b.css"), fixtures(styles), target + " styles");
+            assertTrue(styles.contains("public/assets/testasset.css"), target + " application stylesheet");
         }
+    }
 
-        System.out.println("[DEBUG_LOG] Testing processAppResources");
+    @Test
+    void everyDeclaredScriptAndStylesheetPathIsRelativeToTheWorkspaceRootInsideNodeModules() {
+        // angular.json resolves these from the workspace root, so a plugin path without the node_modules prefix
+        // would fail the Angular build. Only the fixtures and the plugins on this test classpath are checked.
+        AssetManager manager = manager();
+        manager.processScripts();
+        manager.processStylesheets();
 
-        // Process app resources
-        assetManager.processAppResources((Class<? extends INgApp<?>>) testApp.getClass(), scanResult);
-
-        // This test is more difficult to verify since it depends on resources in the classpath
-        // We'll just verify it doesn't throw an exception
-        Assertions.assertTrue(true);
+        for (String entry : manager.getScripts()) {
+            assertTrue(entry.startsWith("node_modules/") || entry.startsWith("public/assets/"), entry);
+        }
+        for (String entry : manager.getStylesGlobal()) {
+            assertTrue(entry.startsWith("node_modules/") || entry.startsWith("public/assets/"), entry);
+        }
     }
 }

@@ -77,4 +77,48 @@ class AngularApplicationToolchainTest {
         assertTrue(output.at("/projects/JWebMP/architect").has("serve"));
         assertFalse(output.at("/projects/JWebMP/architect").has("test"));
     }
+
+    @Test
+    void applicationOnlyDependenciesPinTheBuildAndArchitectOnTheAngularMinorLine() {
+        var runtime = new java.util.TreeMap<String, String>(java.util.Map.of("@angular/core", "^20.0.0", "uuid", "^11.1.0"));
+        var development = new java.util.TreeMap<String, String>();
+
+        AngularApplicationToolchain.dependencies(App.class, runtime, development);
+
+        assertEquals(AngularApplicationToolchain.ANGULAR, runtime.get("@angular/core"), "framework packages follow the toolchain");
+        assertEquals("^11.1.0", runtime.get("uuid"), "third party runtime packages are untouched");
+        assertEquals(AngularApplicationToolchain.BUILD, development.get("@angular/build"));
+        assertEquals(AngularApplicationToolchain.ARCHITECT, development.get("@angular-devkit/architect"));
+        assertEquals(AngularApplicationToolchain.TYPESCRIPT, development.get("typescript"));
+        // @angular/build 22.M.P pairs with @angular-devkit/architect 0.22MM.P (minor zero padded to two digits)
+        var build = AngularApplicationToolchain.BUILD.split("[.]");
+        var architect = AngularApplicationToolchain.ARCHITECT.split("[.]");
+        assertEquals("0", architect[0]);
+        assertEquals(build[0] + String.format("%02d", Integer.parseInt(build[1])), architect[1]);
+        assertEquals(build[2], architect[2]);
+    }
+
+    @Test
+    void theDefaultFullToolingBuildIsPinnedToTheSameBuildAsTheApplicationOnlyToolchain() {
+        for (String name : new String[] {"@angular/build", "@angular/cli"}) {
+            var dependency = java.util.Arrays.stream(
+                            com.jwebmp.core.base.angular.client.services.interfaces.INgModule.class.getAnnotationsByType(
+                                    com.jwebmp.core.base.angular.client.annotations.typescript.TsDevDependency.class))
+                    .filter(d -> d.value().equals(name))
+                    .findFirst()
+                    .orElseThrow();
+            assertEquals(AngularApplicationToolchain.BUILD, dependency.version(), name);
+        }
+    }
+
+    @Test
+    void nothingIsChangedWhenTheApplicationIsNotApplicationOnly() {
+        var runtime = new java.util.TreeMap<String, String>(java.util.Map.of("@angular/core", "^20.0.0"));
+        var development = new java.util.TreeMap<String, String>();
+
+        AngularApplicationToolchain.dependencies(getClass(), runtime, development);
+
+        assertEquals("^20.0.0", runtime.get("@angular/core"));
+        assertTrue(development.isEmpty());
+    }
 }

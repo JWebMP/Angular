@@ -45,11 +45,11 @@ public class AngularRoutingModule implements INgModule<AngularRoutingModule> {
     private List<DefinedRoute<?>> definedRoutesList;
     private static final List<DefinedRoute<?>> routes = Collections.synchronizedList(new ArrayList<>());
 
-    private static RoutingModuleOptions options;
+    private static RoutingModuleOptions<?> options;
 
-    public static RoutingModuleOptions getOptions() {
+    public static RoutingModuleOptions<?> getOptions() {
         if (options == null) {
-            options = new RoutingModuleOptions();
+            options = new RoutingModuleOptions<>();
         }
         return options;
     }
