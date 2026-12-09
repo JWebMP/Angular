@@ -1,6 +1,13 @@
 package com.jwebmp.core.base.angular.implementations.configurations;
 
 import com.google.common.base.Strings;
+import com.guicedee.client.IGuiceContext;
+import com.guicedee.client.utils.ClassLoading;
+import com.jwebmp.core.base.angular.client.annotations.boot.NgBootConstructorBody;
+import com.jwebmp.core.base.angular.client.annotations.boot.NgBootConstructorParameter;
+import com.jwebmp.core.base.angular.client.annotations.boot.NgBootGlobalField;
+import com.jwebmp.core.base.angular.client.annotations.boot.NgBootImportReference;
+import com.jwebmp.core.base.angular.client.annotations.angular.NgApp;
 import com.jwebmp.core.base.angular.client.annotations.angular.NgComponent;
 import com.jwebmp.core.base.angular.client.annotations.angular.NgDirective;
 import com.jwebmp.core.base.angular.client.annotations.angular.NgRestClient;
@@ -27,6 +34,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+@lombok.extern.log4j.Log4j2
 public class ConfigureImportReferences implements IOnComponentConfigured<ConfigureImportReferences> {
     private final ComponentConfiguration<?> compConfig = new ComponentConfiguration<>();
     private String componentString;
@@ -37,6 +45,86 @@ public class ConfigureImportReferences implements IOnComponentConfigured<Configu
         compConfig.setRootComponent(component);
         this.componentString = component.toString(0);
         onComponentConfigured(parent, component, false);
+        addBootAnnotations(component.getClass());
+    }
+
+    /**
+     * The boot component is the only place plugin level {@code @NgBootConstructorBody},
+     * {@code @NgBootConstructorParameter} and {@code @NgBootGlobalField} declarations can run
+     * (app.config.ts only carries the imports and providers), so they are rendered onto it here.
+     */
+    private void addBootAnnotations(Class<?> componentClass) {
+        try {
+            addBootAnnotations(componentClass, IGuiceContext.instance().getScanResult());
+        } catch (RuntimeException e) {
+            log.warn("Unable to apply the boot annotations to the boot component {}", componentClass.getName(), e);
+        }
+    }
+
+    ComponentConfiguration<?> configuration() {
+        return compConfig;
+    }
+
+    void addBootAnnotations(Class<?> componentClass, io.github.classgraph.ScanResult scan) {
+        boolean isBoot = scan.getClassesWithAnnotation(NgApp.class).stream()
+                .map(info -> ClassLoading.loadClass(info).getAnnotation(NgApp.class))
+                .anyMatch(a -> a != null && a.bootComponent().equals(componentClass));
+        if (!isBoot) {
+            return;
+        }
+        var bodies = new ArrayList<NgBootConstructorBody>();
+        var seen = new HashSet<String>();
+        for (var info : scan.getClassesWithAnnotation(NgBootConstructorBody.class)) {
+            for (var body : ClassLoading.loadClass(info).getAnnotationsByType(NgBootConstructorBody.class)) {
+                if (body.onSelf() && !Strings.isNullOrEmpty(body.value()) && seen.add(body.value())) {
+                    bodies.add(body);
+                }
+            }
+        }
+        bodies.sort(java.util.Comparator.comparingInt(NgBootConstructorBody::sortOrder));
+        for (var body : bodies) {
+            compConfig.getConstructorBodies().add(AnnotationUtils.getNgConstructorBody(body.value(), false, true));
+        }
+        for (var info : scan.getClassesWithAnnotation(NgBootConstructorParameter.class)) {
+            for (var parameter : ClassLoading.loadClass(info).getAnnotationsByType(NgBootConstructorParameter.class)) {
+                if (parameter.onSelf() && !Strings.isNullOrEmpty(parameter.value())) {
+                    compConfig.getConstructorParameters()
+                            .add(AnnotationUtils.getNgConstructorParameter(parameter.value(), false, true, false));
+                }
+            }
+        }
+        for (var info : scan.getClassesWithAnnotation(NgBootGlobalField.class)) {
+            for (var field : ClassLoading.loadClass(info).getAnnotationsByType(NgBootGlobalField.class)) {
+                if (field.onSelf() && !Strings.isNullOrEmpty(field.value())) {
+                    compConfig.getGlobalFields().add(AnnotationUtils.getNgGlobalField(field.value()));
+                }
+            }
+        }
+        addBootImportsUsedBy(scan, bodies);
+    }
+
+    /**
+     * app.config.ts carries the boot imports, but the boot component class does not; the identifiers its constructor
+     * body now uses need importing there as well.
+     */
+    private void addBootImportsUsedBy(io.github.classgraph.ScanResult scan, List<NgBootConstructorBody> bodies) {
+        var code = new StringBuilder();
+        bodies.forEach(b -> code.append(b.value()).append('\n'));
+        for (var info : scan.getClassesWithAnnotation(NgBootImportReference.class)) {
+            for (var ref : ClassLoading.loadClass(info).getAnnotationsByType(NgBootImportReference.class)) {
+                if (ref.sideEffect() || ref.direct() || !ref.wrapValueInBraces() || ref.assignToGlobal()) {
+                    continue;
+                }
+                var local = ref.value().contains(" as ")
+                        ? ref.value().substring(ref.value().indexOf(" as ") + 4).trim()
+                        : ref.value().trim();
+                if (java.util.regex.Pattern.compile("(?<![\\w$])" + java.util.regex.Pattern.quote(local) + "(?![\\w$])")
+                        .matcher(code)
+                        .find()) {
+                    compConfig.getImportReferences().add(AnnotationUtils.getNgImportReference(ref.value(), ref.reference()));
+                }
+            }
+        }
     }
 
     private boolean isStandaloneComponent(IComponentHierarchyBase<?, ?> component) {
