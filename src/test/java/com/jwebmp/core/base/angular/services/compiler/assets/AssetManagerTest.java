@@ -167,9 +167,10 @@ class AssetManagerTest {
     }
 
     @Test
-    void everyDeclaredScriptAndStylesheetPathIsRelativeToTheWorkspaceRootInsideNodeModules() {
-        // angular.json resolves these from the workspace root, so a plugin path without the node_modules prefix
-        // would fail the Angular build. Only the fixtures and the plugins on this test classpath are checked.
+    void everyDeclaredScriptAndStylesheetPathUsesTheNodeModulesOrAppAssetsConvention() {
+        // convention: scripts and styles are workspace relative node_modules paths (or app assets). @angular/build
+        // also resolves bare module specifiers, but mixed spellings make replacement by name unreliable. Only the
+        // fixtures and the plugins on this test classpath are checked.
         AssetManager manager = manager();
         manager.processScripts();
         manager.processStylesheets();
