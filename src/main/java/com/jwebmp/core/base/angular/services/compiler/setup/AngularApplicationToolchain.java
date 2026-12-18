@@ -3,7 +3,10 @@ package com.jwebmp.core.base.angular.services.compiler.setup;
 import com.jwebmp.core.base.angular.client.annotations.angular.NgApp;
 import com.jwebmp.core.base.angular.client.annotations.angular.AngularToolchainVersions;
 import java.io.IOException;
-import java.nio.file.Files;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.Map;
 import java.util.Set;
@@ -36,12 +39,12 @@ public final class AngularApplicationToolchain {
 
     private AngularApplicationToolchain() {}
 
-    public static void preflight(Class<?> type, java.io.File directory) throws IOException {
-        if (enabled(type)) preflight(type, directory.toPath());
+    public static void preflight(Class<?> type, Path directory) throws IOException {
+        if (enabled(type)) preflight(type, directory.toFile());
     }
 
-    public static void record(Class<?> type, java.io.File directory) throws IOException {
-        if (enabled(type)) record(type, directory.toPath());
+    public static void record(Class<?> type, Path directory) throws IOException {
+        if (enabled(type)) record(type, directory.toFile());
     }
 
     public static boolean enabled(Class<?> type) {
@@ -87,55 +90,59 @@ public final class AngularApplicationToolchain {
     private static final String OWNERSHIP = ".jwebmp-application-toolchain.json";
     private static final Set<String> MANIFESTS =
             Set.of("package.json", "angular.json", "tsconfig.json", "tsconfig.app.json");
+    private static String read(File file) throws IOException {
+        try (var in = new FileInputStream(file)) {
+            return new String(in.readAllBytes(), StandardCharsets.UTF_8);
+        }
+    }
+
     /** Records precisely the generator-owned configuration, after successful generation. */
-    public static void record(Class<?> type, Path directory) throws IOException {
+    public static void record(Class<?> type, File directory) throws IOException {
         if (!enabled(type)) return;
         ObjectNode record = JSON.createObjectNode();
         for (String name : MANIFESTS) {
-            Path file = directory.resolve(name);
-            if (Files.isRegularFile(file)) record.put(name, Files.readString(file));
+            File file = new File(directory, name);
+            if (file.isFile()) record.put(name, read(file));
         }
-        Files.writeString(directory.resolve(OWNERSHIP), JSON.writeValueAsString(record));
+        try (var out = new FileOutputStream(new File(directory, OWNERSHIP))) {
+            out.write(JSON.writeValueAsString(record).getBytes(StandardCharsets.UTF_8));
+        }
     }
     /** Refuse unowned or edited configuration before any generator writes. */
-    public static void preflight(Class<?> type, Path directory) throws IOException {
-        if (!enabled(type) || !Files.exists(directory)) return;
-        Path ownership = directory.resolve(OWNERSHIP);
+    public static void preflight(Class<?> type, File directory) throws IOException {
+        if (!enabled(type) || !directory.exists()) return;
+        File ownership = new File(directory, OWNERSHIP);
         var record =
-                Files.isRegularFile(ownership) ? JSON.readTree(Files.readString(ownership)) : JSON.createObjectNode();
+                ownership.isFile() ? JSON.readTree(read(ownership)) : JSON.createObjectNode();
         for (String name : MANIFESTS) {
-            Path file = directory.resolve(name);
-            if (Files.exists(file)
-                    && Files.size(file) > 0
+            File file = new File(directory, name);
+            if (file.exists()
+                    && file.length() > 0
                     && (!record.has(name)
-                            || !Files.readString(file).equals(record.get(name).asString())))
+                            || !read(file).equals(record.get(name).asString())))
                 throw new IllegalStateException(
                         "Preserve and review existing configuration before application-only generation: " + file);
         }
-        Files.walkFileTree(directory, new java.nio.file.SimpleFileVisitor<Path>() {
-            @Override
-            public java.nio.file.FileVisitResult preVisitDirectory(
-                    Path path, java.nio.file.attribute.BasicFileAttributes attrs) {
-                String name = path.getFileName().toString();
-                return Set.of("node_modules", ".git", ".angular", "dist").contains(name)
-                        ? java.nio.file.FileVisitResult.SKIP_SUBTREE
-                        : java.nio.file.FileVisitResult.CONTINUE;
-            }
+        checkScaffold(directory.getCanonicalFile());
+    }
 
-            @Override
-            public java.nio.file.FileVisitResult visitFile(
-                    Path path, java.nio.file.attribute.BasicFileAttributes attrs) {
-                String name = path.getFileName().toString();
-                if (name.endsWith(".spec.ts")
-                        || name.endsWith(".test.ts")
-                        || name.startsWith("eslint.config.")
-                        || name.startsWith(".eslintrc")
-                        || name.startsWith("karma.conf.")
-                        || name.equals("tsconfig.spec.json"))
-                    throw new IllegalStateException(
-                            "Existing test/lint configuration requires a full toolchain: " + path);
-                return java.nio.file.FileVisitResult.CONTINUE;
-            }
-        });
+    private static final Set<String> SKIP = Set.of("node_modules", ".git", ".angular", "dist");
+
+    private static void checkScaffold(File directory) throws IOException {
+        File[] children = directory.listFiles();
+        if (children == null) throw new IOException("Cannot inspect " + directory);
+        for (File path : children) {
+            String name = path.getName();
+            if (path.isDirectory()) {
+                if (!SKIP.contains(name) && path.equals(path.getCanonicalFile())) checkScaffold(path);
+            } else if (name.endsWith(".spec.ts")
+                    || name.endsWith(".test.ts")
+                    || name.startsWith("eslint.config.")
+                    || name.startsWith(".eslintrc")
+                    || name.startsWith("karma.conf.")
+                    || name.equals("tsconfig.spec.json"))
+                throw new IllegalStateException(
+                        "Existing test/lint configuration requires a full toolchain: " + path);
+        }
     }
 }

@@ -11,7 +11,10 @@ import tools.jackson.core.StreamReadFeature;
 import tools.jackson.databind.json.JsonMapper;
 
 import java.io.IOException;
-import java.nio.file.Files;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.nio.charset.StandardCharsets;
+import com.jwebmp.core.base.angular.client.services.interfaces.ImportsStatementsComponent;
 import java.nio.file.Path;
 import java.util.*;
 
@@ -180,25 +183,33 @@ public final class AngularTranslationConfiguration {
     }
 
     static void write(Generated generated, Path publicDirectory) throws IOException {
-        Path directory = publicDirectory.resolve("i18n/jwebmp");
-        Files.createDirectories(directory);
+        write(generated, publicDirectory.toFile());
+    }
+
+    private static void writeJson(File directory, String name, Object value) throws IOException {
+        try (var out = new FileOutputStream(new File(directory, name))) {
+            out.write(JSON.writeValueAsString(value).getBytes(StandardCharsets.UTF_8));
+        }
+    }
+
+    static void write(Generated generated, File publicDirectory) throws IOException {
+        File directory = new File(publicDirectory, "i18n/jwebmp");
+        if (!directory.mkdirs() && !directory.isDirectory())
+            throw new IOException("Cannot create translation directory " + directory);
         for (var bundle : generated.bundles().entrySet())
-            Files.writeString(directory.resolve(bundle.getKey() + ".json"), JSON.writeValueAsString(bundle.getValue()));
+            writeJson(directory, bundle.getKey() + ".json", bundle.getValue());
         Map<String, Object> manifest = new TreeMap<>();
         manifest.put("defaultLanguage", generated.config().get("defaultLanguage"));
         manifest.put("languages", generated.config().get("languages"));
         manifest.put("namespaces", generated.config().get("namespaces"));
-        Files.writeString(directory.resolve("manifest.json"), JSON.writeValueAsString(manifest));
+        writeJson(directory, "manifest.json", manifest);
     }
 
     static void append(
             Generated generated, Class<? extends INgApp<?>> appClass, StringBuilder imports, StringBuilder providers) {
         if (generated == null) return;
-        String relative = AppUtils.getAppSrcPath(appClass)
-                .toPath()
-                .relativize(AppUtils.getFile(appClass, TranslationService.class, ".ts")
-                        .toPath())
-                .toString()
+        String relative = ImportsStatementsComponent.getRelativePath(
+                        AppUtils.getAppSrcPath(appClass), AppUtils.getFile(appClass, TranslationService.class, ".ts"), null)
                 .replace('\\', '/')
                 .replaceAll("\\.ts$", "");
         imports.append("import {TranslationService} from './")

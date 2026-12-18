@@ -1081,7 +1081,7 @@ public class AngularAppSetup {
         var translations = AngularTranslationConfiguration.collect(appClass, scan);
         if (translations != null)
             AngularTranslationConfiguration.write(
-                    translations, AppUtils.getAppAssetsPath(appClass).toPath());
+                    translations, AppUtils.getAppAssetsPath(appClass));
         CallScoper scoper = IGuiceContext.get(CallScoper.class);
         boolean scopeStarted = false;
         try (var is = ResourceLocator.class.getResourceAsStream("app.config.json")) {
