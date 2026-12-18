@@ -146,7 +146,7 @@ public class TypeScriptCompiler {
                 appClass, appFile.toPath());
         currentAppFile.set(appFile);
         IComponent.app.set(app);
-        ScanResult scan = IGuiceContext.instance().getScanResult();
+        ScanResult scan = Discovery.scanResult();
 
         try {
             // Set up environment

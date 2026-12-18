@@ -1,5 +1,20 @@
 # JWebMP Angular Plugin
 
+## SPI compilation
+
+Set `GUICEDEE_DISCOVERY_MODE=spi` before Guice starts. Register the application,
+boot and route components, providers, directives, modules and dependency or boot
+annotation holders in `IGuiceDiscovery.classes()`. Include concrete implementations
+for annotated interfaces. The compiler uses these registrations without ClassGraph.
+
+Implement `com.jwebmp.core.base.angular.services.AngularResourceProvider` for
+assets, app files or translations. Return relative resource names from `paths()`
+and a fresh stream from `open(path)`. For example, `src/assets/icons.js` becomes
+`public/icons.js`. Register the provider with JPMS `provides ... with ...` and a
+`META-INF/services` descriptor for classpath builds. Native builds must retain
+the application constructors and resource files. SPI removes scanning, while
+the compiler still requires a runtime with file output and service loading.
+
 ## Angular build budgets and options
 
 Configure the generated `angular.json` build environments directly on `@NgApp`:

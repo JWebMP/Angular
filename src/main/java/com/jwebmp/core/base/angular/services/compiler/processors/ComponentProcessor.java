@@ -1,5 +1,6 @@
 package com.jwebmp.core.base.angular.services.compiler.processors;
 
+import com.guicedee.client.utils.Discovery;
 import com.guicedee.client.utils.ClassLoading;
 
 import com.guicedee.client.IGuiceContext;
@@ -74,23 +75,31 @@ public class ComponentProcessor {
         List<IComponent<?>> components = new ArrayList<>();
 
         // Find all components of the specified type
-        for (ClassInfo classInfo : IGuiceContext.instance().getScanResult().getAllClasses()) {
-            try {
-                Class<?> clazz = ClassLoading.loadClass(classInfo);
-                if (componentType.isAssignableFrom(clazz) && !clazz.isInterface() && !clazz.isAnnotation()) {
-                    try {
-                        IComponent<?> component = (IComponent<?>) IGuiceContext.get(clazz);
-                        components.add(component);
-                    } catch (Exception e) {
-                        // Continue to next class
-                    }
+        var scan = Discovery.scanResult();
+        if (scan == null) {
+            for (Class<?> type : Discovery.registeredClasses()) {
+                addComponent(componentType, components, type);
+            }
+        } else {
+            for (ClassInfo info : scan.getAllClasses()) {
+                try {
+                    addComponent(componentType, components, ClassLoading.loadClass(info));
+                } catch (LinkageError | RuntimeException ignored) {
+                    // Optional classes may reference unavailable dependencies.
                 }
-            } catch (Exception e) {
-                // Continue to next class
             }
         }
-
         return processComponents(components, forceWrite);
+    }
+
+    private void addComponent(Class<?> componentType, List<IComponent<?>> components, Class<?> type) {
+        if (componentType.isAssignableFrom(type) && Discovery.isConcrete(type)) {
+            try {
+                components.add((IComponent<?>) IGuiceContext.get(type));
+            } catch (RuntimeException ignored) {
+                // Preserve best-effort discovery for components that cannot be injected.
+            }
+        }
     }
 
     /**

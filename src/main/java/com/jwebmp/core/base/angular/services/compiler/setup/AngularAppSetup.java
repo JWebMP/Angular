@@ -1,6 +1,7 @@
 package com.jwebmp.core.base.angular.services.compiler.setup;
 
-import com.guicedee.client.utils.ClassLoading;
+import com.guicedee.client.utils.Discovery;
+import com.jwebmp.core.base.angular.services.compiler.CompilerDiscovery;
 
 import tools.jackson.databind.ObjectMapper;
 import com.google.common.base.Strings;
@@ -25,7 +26,6 @@ import com.jwebmp.core.base.angular.services.interfaces.NpmrcConfigurator;
 import com.jwebmp.core.base.angular.typescript.JWebMP.ResourceLocator;
 import com.jwebmp.core.base.html.Body;
 import com.jwebmp.core.base.html.DivSimple;
-import io.github.classgraph.ClassInfo;
 import io.github.classgraph.ScanResult;
 import io.vertx.core.Vertx;
 import lombok.extern.log4j.Log4j2;
@@ -216,10 +216,10 @@ public class AngularAppSetup {
      */
     private void processTsDependencies(Map<String, String> dependencies, Map<String, String> overrideDependencies) {
         Set<String> scannedClasses = new HashSet<>();
-        IGuiceContext.instance().getScanResult().getClassesWithAnnotation(TsDependency.class).stream()
+        CompilerDiscovery.annotated(Discovery.scanResult(), TsDependency.class).stream()
                 .forEach(a -> {
                     scannedClasses.add(a.getName());
-                    TsDependency annotation = ClassLoading.loadClass(a).getAnnotation(TsDependency.class);
+                    TsDependency annotation = a.getAnnotation(TsDependency.class);
                     if (annotation != null) {
                         var annotation1 = getNamedTSDependency(annotation);
                         dependencies.putIfAbsent(annotation1.value(), annotation1.version());
@@ -229,10 +229,10 @@ public class AngularAppSetup {
                     }
                 });
 
-        IGuiceContext.instance().getScanResult().getClassesWithAnnotation(TsDependencies.class).stream()
+        CompilerDiscovery.annotated(Discovery.scanResult(), TsDependencies.class).stream()
                 .forEach(a -> {
                     scannedClasses.add(a.getName());
-                    TsDependencies annotations = ClassLoading.loadClass(a).getAnnotation(TsDependencies.class);
+                    TsDependencies annotations = a.getAnnotation(TsDependencies.class);
                     if (annotations != null) {
                         for (TsDependency annotation : annotations.value()) {
                             var annotation1 = getNamedTSDependency(annotation);
@@ -293,18 +293,18 @@ public class AngularAppSetup {
      * @param devDependencies The dev dependencies map to populate
      */
     private void processTsDevDependencies(Map<String, String> devDependencies) {
-        IGuiceContext.instance().getScanResult().getClassesWithAnnotation(TsDevDependency.class).stream()
+        CompilerDiscovery.annotated(Discovery.scanResult(), TsDevDependency.class).stream()
                 .forEach(a -> {
-                    TsDevDependency annotation = ClassLoading.loadClass(a).getAnnotation(TsDevDependency.class);
+                    TsDevDependency annotation = a.getAnnotation(TsDevDependency.class);
                     if (annotation != null) {
                         if (!AngularApplicationToolchain.omitScaffold(app.getClass(), a.getName(), annotation.value()))
                             devDependencies.put(annotation.value(), annotation.version());
                     }
                 });
 
-        IGuiceContext.instance().getScanResult().getClassesWithAnnotation(TsDevDependencies.class).stream()
+        CompilerDiscovery.annotated(Discovery.scanResult(), TsDevDependencies.class).stream()
                 .forEach(a -> {
-                    TsDevDependencies annotations = ClassLoading.loadClass(a).getAnnotation(TsDevDependencies.class);
+                    TsDevDependencies annotations = a.getAnnotation(TsDevDependencies.class);
                     if (annotations != null) {
                         for (TsDevDependency annotation : annotations.value()) {
                             if (!AngularApplicationToolchain.omitScaffold(
@@ -1090,12 +1090,12 @@ public class AngularAppSetup {
             }
             String bootAppString = IOUtils.toString(is, UTF_8);
             StringBuilder bootImportsString = new StringBuilder();
-            var ir = scan.getClassesWithAnnotation(NgBootImportReference.class);
+            var ir = CompilerDiscovery.annotated(scan, NgBootImportReference.class);
             Set<String> imports = new LinkedHashSet<>();
 
             List<String> globalAssignments = new ArrayList<>();
-            for (ClassInfo classInfo : ir) {
-                var a = ClassLoading.loadClass(classInfo).getAnnotationsByType(NgBootImportReference.class);
+            for (var classInfo : ir) {
+                var a = classInfo.getAnnotationsByType(NgBootImportReference.class);
                 for (NgBootImportReference ngBootImportReference : a) {
                     String importString;
                     if (ngBootImportReference.sideEffect()) {
@@ -1118,8 +1118,8 @@ public class AngularAppSetup {
             globalAssignments.forEach(a -> bootImportsString.append(a).append("\n"));
 
             StringBuilder bootImportProviders = new StringBuilder();
-            for (ClassInfo classInfo : scan.getClassesWithAnnotation(NgBootImportProvider.class)) {
-                var a = ClassLoading.loadClass(classInfo).getAnnotationsByType(NgBootImportProvider.class);
+            for (var classInfo : CompilerDiscovery.annotated(scan, NgBootImportProvider.class)) {
+                var a = classInfo.getAnnotationsByType(NgBootImportProvider.class);
                 for (NgBootImportProvider ngBootImportProvider : a) {
                     bootImportProviders.append(ngBootImportProvider.value()).append(",\n");
                 }

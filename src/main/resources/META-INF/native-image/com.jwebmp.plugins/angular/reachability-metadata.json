@@ -1,5 +1,13 @@
 {
   "reflection": [
+    { "type": "com.jwebmp.core.base.angular.modules.services.angular.AngularRoutingModule", "allDeclaredConstructors": true },
+    { "type": "com.jwebmp.core.base.angular.client.DynamicData", "allDeclaredConstructors": true },
+    { "type": "com.jwebmp.core.base.angular.client.services.ContextIdService", "allDeclaredConstructors": true },
+    { "type": "com.jwebmp.core.base.angular.client.services.EventBusListenerDirective", "allDeclaredConstructors": true },
+    { "type": "com.jwebmp.core.base.angular.client.services.EventBusService", "allDeclaredConstructors": true },
+    { "type": "com.jwebmp.core.base.angular.client.services.LocaleService", "allDeclaredConstructors": true },
+    { "type": "com.jwebmp.core.base.angular.client.services.TranslationService", "allDeclaredConstructors": true },
+    { "type": "com.jwebmp.core.base.angular.client.services.tstypes.bool", "allDeclaredConstructors": true },
     {
       "type": "com.jwebmp.core.base.angular.implementations.AngularTSPostStartup",
       "fields": [

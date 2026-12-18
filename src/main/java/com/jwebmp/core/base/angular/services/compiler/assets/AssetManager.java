@@ -13,7 +13,7 @@ import com.jwebmp.core.base.angular.client.services.interfaces.INgApp;
 import com.jwebmp.core.base.angular.services.RenderedAssets;
 import com.jwebmp.core.base.angular.services.compiler.setup.AngularBuildConfiguration;
 import com.jwebmp.core.base.angular.typescript.JWebMP.ResourceLocator;
-import io.github.classgraph.Resource;
+import com.jwebmp.core.base.angular.services.compiler.CompilerResource;
 import io.github.classgraph.ScanResult;
 import io.vertx.core.Vertx;
 import lombok.extern.log4j.Log4j2;
@@ -166,24 +166,12 @@ public class AssetManager {
     public void processResources(Class<? extends INgApp<?>> appClass, ScanResult scan) throws IOException {
         log.info("Writing out src/assets/ resources...");
 
-        // Process assets
-        for (Resource resource : scan.getResourcesMatchingWildcard("assets/**")) {
-            AppUtils.saveAsset(appClass, resource.getURL().openStream(), resource.getPath());
-        }
-
-        // Process src/assets
-        for (Resource resource : scan.getResourcesMatchingWildcard("src/assets/**")) {
-            AppUtils.saveAsset(appClass, resource.getURL().openStream(), resource.getPath());
-        }
-
-        // Process src/public
-        for (Resource resource : scan.getResourcesMatchingWildcard("src/public/**")) {
-            AppUtils.saveAsset(appClass, resource.getURL().openStream(), resource.getPath());
-        }
-
-        // Process public
-        for (Resource resource : scan.getResourcesMatchingWildcard("public/**")) {
-            AppUtils.saveAsset(appClass, resource.getURL().openStream(), resource.getPath());
+        for (String query : java.util.List.of("assets/**", "src/assets/**", "src/public/**", "public/**")) {
+            for (var resource : CompilerResource.find(scan, query)) {
+                try (var stream = resource.open()) {
+                    AppUtils.saveAsset(appClass, stream, resource.path());
+                }
+            }
         }
     }
 
@@ -223,9 +211,10 @@ public class AssetManager {
      */
     public void processAppResources(Class<? extends INgApp<?>> appClass, ScanResult scan) throws IOException {
         log.info("Loading resources from app directory");
-        for (Resource resource : scan.getResourcesMatchingWildcard("app/**")) {
-            String assetLocation = resource.getPath();
-            AppUtils.saveAppResourceFile(appClass, resource.getURL().openStream(), assetLocation);
+        for (CompilerResource resource : CompilerResource.find(scan, "app/**")) {
+            try (var stream = resource.open()) {
+                AppUtils.saveAppResourceFile(appClass, stream, resource.path());
+            }
         }
     }
 

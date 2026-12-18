@@ -1,8 +1,8 @@
 package com.jwebmp.core.base.angular.implementations.configurations;
 
 import com.google.common.base.Strings;
-import com.guicedee.client.IGuiceContext;
-import com.guicedee.client.utils.ClassLoading;
+import com.guicedee.client.utils.Discovery;
+import com.jwebmp.core.base.angular.services.compiler.CompilerDiscovery;
 import com.jwebmp.core.base.angular.client.annotations.boot.NgBootConstructorBody;
 import com.jwebmp.core.base.angular.client.annotations.boot.NgBootConstructorParameter;
 import com.jwebmp.core.base.angular.client.annotations.boot.NgBootGlobalField;
@@ -55,7 +55,7 @@ public class ConfigureImportReferences implements IOnComponentConfigured<Configu
      */
     private void addBootAnnotations(Class<?> componentClass) {
         try {
-            addBootAnnotations(componentClass, IGuiceContext.instance().getScanResult());
+            addBootAnnotations(componentClass, Discovery.scanResult());
         } catch (RuntimeException e) {
             log.warn("Unable to apply the boot annotations to the boot component {}", componentClass.getName(), e);
         }
@@ -66,16 +66,16 @@ public class ConfigureImportReferences implements IOnComponentConfigured<Configu
     }
 
     void addBootAnnotations(Class<?> componentClass, io.github.classgraph.ScanResult scan) {
-        boolean isBoot = scan.getClassesWithAnnotation(NgApp.class).stream()
-                .map(info -> ClassLoading.loadClass(info).getAnnotation(NgApp.class))
+        boolean isBoot = CompilerDiscovery.annotated(scan, NgApp.class).stream()
+                .map(info -> info.getAnnotation(NgApp.class))
                 .anyMatch(a -> a != null && a.bootComponent().equals(componentClass));
         if (!isBoot) {
             return;
         }
         var bodies = new ArrayList<NgBootConstructorBody>();
         var seen = new HashSet<String>();
-        for (var info : scan.getClassesWithAnnotation(NgBootConstructorBody.class)) {
-            for (var body : ClassLoading.loadClass(info).getAnnotationsByType(NgBootConstructorBody.class)) {
+        for (var info : CompilerDiscovery.annotated(scan, NgBootConstructorBody.class)) {
+            for (var body : info.getAnnotationsByType(NgBootConstructorBody.class)) {
                 if (body.onSelf() && !Strings.isNullOrEmpty(body.value()) && seen.add(body.value())) {
                     bodies.add(body);
                 }
@@ -85,16 +85,16 @@ public class ConfigureImportReferences implements IOnComponentConfigured<Configu
         for (var body : bodies) {
             compConfig.getConstructorBodies().add(AnnotationUtils.getNgConstructorBody(body.value(), false, true));
         }
-        for (var info : scan.getClassesWithAnnotation(NgBootConstructorParameter.class)) {
-            for (var parameter : ClassLoading.loadClass(info).getAnnotationsByType(NgBootConstructorParameter.class)) {
+        for (var info : CompilerDiscovery.annotated(scan, NgBootConstructorParameter.class)) {
+            for (var parameter : info.getAnnotationsByType(NgBootConstructorParameter.class)) {
                 if (parameter.onSelf() && !Strings.isNullOrEmpty(parameter.value())) {
                     compConfig.getConstructorParameters()
                             .add(AnnotationUtils.getNgConstructorParameter(parameter.value(), false, true, false));
                 }
             }
         }
-        for (var info : scan.getClassesWithAnnotation(NgBootGlobalField.class)) {
-            for (var field : ClassLoading.loadClass(info).getAnnotationsByType(NgBootGlobalField.class)) {
+        for (var info : CompilerDiscovery.annotated(scan, NgBootGlobalField.class)) {
+            for (var field : info.getAnnotationsByType(NgBootGlobalField.class)) {
                 if (field.onSelf() && !Strings.isNullOrEmpty(field.value())) {
                     compConfig.getGlobalFields().add(AnnotationUtils.getNgGlobalField(field.value()));
                 }
@@ -110,8 +110,8 @@ public class ConfigureImportReferences implements IOnComponentConfigured<Configu
     private void addBootImportsUsedBy(io.github.classgraph.ScanResult scan, List<NgBootConstructorBody> bodies) {
         var code = new StringBuilder();
         bodies.forEach(b -> code.append(b.value()).append('\n'));
-        for (var info : scan.getClassesWithAnnotation(NgBootImportReference.class)) {
-            for (var ref : ClassLoading.loadClass(info).getAnnotationsByType(NgBootImportReference.class)) {
+        for (var info : CompilerDiscovery.annotated(scan, NgBootImportReference.class)) {
+            for (var ref : info.getAnnotationsByType(NgBootImportReference.class)) {
                 if (ref.sideEffect() || ref.direct() || !ref.wrapValueInBraces() || ref.assignToGlobal()) {
                     continue;
                 }

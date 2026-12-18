@@ -4,7 +4,7 @@ import com.jwebmp.core.base.angular.client.AppUtils;
 import com.jwebmp.core.base.angular.client.annotations.angular.*;
 import com.jwebmp.core.base.angular.client.services.TranslationService;
 import com.jwebmp.core.base.angular.client.services.interfaces.INgApp;
-import io.github.classgraph.Resource;
+import com.jwebmp.core.base.angular.services.compiler.CompilerResource;
 import io.github.classgraph.ScanResult;
 import lombok.extern.log4j.Log4j2;
 import tools.jackson.core.StreamReadFeature;
@@ -15,7 +15,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.*;
 
-/** Discovers and merges app-selected library dictionaries using the existing ClassGraph scan. */
+/** Discovers and merges app-selected library dictionaries using scan or SPI resources. */
 @Log4j2
 public final class AngularTranslationConfiguration {
     private static final String ROOT = "META-INF/jwebmp/i18n/";
@@ -49,8 +49,8 @@ public final class AngularTranslationConfiguration {
         for (String value : annotation.namespaces()) selected.add(namespace(value));
         Set<String> namespaces = new TreeSet<>(selected);
         List<Entry> entries = new ArrayList<>();
-        for (Resource resource : scan.getResourcesMatchingWildcard(ROOT + "*/*.json")) {
-            String relative = resource.getPath().substring(ROOT.length());
+        for (CompilerResource resource : CompilerResource.find(scan, ROOT + "*/*.json")) {
+            String relative = resource.path().substring(ROOT.length());
             String[] parts = relative.split("/");
             if (parts.length != 2) continue;
             String scope = namespace(parts[0]);
@@ -92,7 +92,7 @@ public final class AngularTranslationConfiguration {
                 throw new IllegalArgumentException("Invalid translation resource directory: " + directory);
             boolean found = false;
             for (String lang : languages) {
-                for (Resource resource : scan.getResourcesWithPath(directory + "/" + lang + ".json")) {
+                for (CompilerResource resource : CompilerResource.find(scan, directory + "/" + lang + ".json")) {
                     found = true;
                     entries.add(read(resource, lang, scope, source.priority()));
                 }
@@ -132,8 +132,8 @@ public final class AngularTranslationConfiguration {
         return new Generated(config, bundles, annotation.messageFormat());
     }
 
-    private static Entry read(Resource resource, String language, String namespace, int priority) throws IOException {
-        String origin = resource.getURI().toString();
+    private static Entry read(CompilerResource resource, String language, String namespace, int priority) throws IOException {
+        String origin = resource.origin();
         try (var stream = resource.open();
                 var parser = JSON.createParser(stream)) {
             if (parser.nextToken() == null) {

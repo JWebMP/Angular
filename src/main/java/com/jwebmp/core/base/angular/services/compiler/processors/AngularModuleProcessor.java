@@ -1,5 +1,7 @@
 package com.jwebmp.core.base.angular.services.compiler.processors;
 
+import com.guicedee.client.utils.Discovery;
+import com.jwebmp.core.base.angular.services.compiler.CompilerDiscovery;
 import com.guicedee.client.utils.ClassLoading;
 
 import com.guicedee.client.scopes.CallScoper;
@@ -20,8 +22,6 @@ import org.apache.commons.io.FileUtils;
 import org.apache.logging.log4j.LogManager;
 
 import java.io.File;
-import java.util.HashSet;
-import java.util.Set;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
 
@@ -64,7 +64,7 @@ public class AngularModuleProcessor {
      */
     public void processAngularModules(
             File currentApp, ScanResult scan, Class<? extends INgApp<?>> appClass, File srcDirectory) {
-        var ngModules = scan.getClassesWithAnnotation(NgModule.class);
+        var ngModules = CompilerDiscovery.annotated(scan, NgModule.class);
         LogManager.getLogger("TypescriptCompiler")
                 .debug("Found [{}] @NgModule annotated classes to render", ngModules.size());
         ngModules.forEach(a -> {
@@ -89,9 +89,9 @@ public class AngularModuleProcessor {
     public void processStandaloneComponents(
             File currentApp, ScanResult scan, Class<? extends INgApp<?>> appClass, File srcDirectory) {
         if (app instanceof NGApplication<?> application) {
-            var standaloneComponents = scan.getClassesWithAnnotation(NgComponent.class).stream()
-                    .filter(a -> !a.isAbstract() && !a.isInterface())
-                    .filter(a -> ClassLoading.loadClass(a)
+            var standaloneComponents = CompilerDiscovery.annotated(scan, NgComponent.class).stream()
+                    .filter(Discovery::isConcrete)
+                    .filter(a -> a
                             .getAnnotation(NgComponent.class)
                             .standalone());
 
@@ -119,6 +119,11 @@ public class AngularModuleProcessor {
      */
     public void processNgModuleFiles(
             File currentApp, ClassInfo a, ScanResult scan, Class<? extends INgApp<?>> appClass, File srcDirectory) {
+        processNgModuleFiles(currentApp, ClassLoading.loadClass(a), scan, appClass, srcDirectory);
+    }
+
+    private void processNgModuleFiles(
+            File currentApp, Class<?> a, ScanResult scan, Class<? extends INgApp<?>> appClass, File srcDirectory) {
         CallScoper scoper = IGuiceContext.get(CallScoper.class);
         boolean scopeStarted = false;
         try {
@@ -128,21 +133,7 @@ public class AngularModuleProcessor {
                 scoper.enter();
                 scopeStarted = true;
             }
-            Set<Class<?>> classes = new HashSet<>();
-            if (a.isInterface() || a.isAbstract()) {
-                for (ClassInfo subclass : !a.isInterface()
-                        ? scan.getAllSubclasses(ClassLoading.loadClass(a))
-                        : scan.getAllClassesImplementing(ClassLoading.loadClass(a))) {
-                    if (!subclass.isAbstract() && !subclass.isInterface()) {
-                        classes.add(ClassLoading.loadClass(subclass));
-                    }
-                }
-            } else {
-                Class<?> aClass = ClassLoading.loadClass(a);
-                classes.add(aClass);
-            }
-
-            for (Class<?> aClass : classes) {
+            for (Class<?> aClass : CompilerDiscovery.concrete(scan, a)) {
                 if (INgModule.class.isAssignableFrom(aClass)) {
                     INgModule<?> module = (INgModule<?>) IGuiceContext.get(aClass);
                     module.setApp(app);
@@ -189,13 +180,22 @@ public class AngularModuleProcessor {
             ClassInfo aClass,
             Class<? extends INgApp<?>> appClass,
             File srcDirectory) {
+        return processStandaloneComponent(currentApp, application, ClassLoading.loadClass(aClass), appClass, srcDirectory);
+    }
+
+    private boolean processStandaloneComponent(
+            File currentApp,
+            NGApplication<?> application,
+            Class<?> aClass,
+            Class<? extends INgApp<?>> appClass,
+            File srcDirectory) {
         IComponent.getCurrentAppFile().set(currentApp);
         try {
             IComponent.app.set(application);
             File appPath = AppUtils.getAppPath((Class<? extends INgApp<?>>) application.getClass());
             IComponent.getCurrentAppFile().set(appPath);
 
-            Class<?> clazz = ClassLoading.loadClass(aClass);
+            Class<?> clazz = aClass;
             if (clazz.isAnnotationPresent(NgComponent.class) && INgComponent.class.isAssignableFrom(clazz)) {
                 // Get the component instance
                 Object componentObj = IGuiceContext.get(clazz);
@@ -265,22 +265,13 @@ public class AngularModuleProcessor {
      */
     public void processNgServiceProviderFiles(
             File currentApp, ClassInfo a, ScanResult scan, Class<? extends INgApp<?>> appClass, File srcDirectory) {
+        processNgServiceProviderFiles(currentApp, ClassLoading.loadClass(a), scan, appClass, srcDirectory);
+    }
+
+    private void processNgServiceProviderFiles(
+            File currentApp, Class<?> a, ScanResult scan, Class<? extends INgApp<?>> appClass, File srcDirectory) {
         try {
-            Set<Class<?>> classes = new HashSet<>();
-            Class<?> aClass = ClassLoading.loadClass(a);
-
-            if (a.isInterface() || a.isAbstract()) {
-                for (ClassInfo subclass :
-                        !a.isInterface() ? scan.getAllSubclasses(aClass) : scan.getAllClassesImplementing(aClass)) {
-                    if (!subclass.isAbstract() && !subclass.isInterface()) {
-                        classes.add(ClassLoading.loadClass(subclass));
-                    }
-                }
-            } else {
-                classes.add(aClass);
-            }
-
-            for (Class<?> clazz : classes) {
+            for (Class<?> clazz : CompilerDiscovery.concrete(scan, a)) {
                 if (INgServiceProvider.class.isAssignableFrom(clazz)) {
                     INgServiceProvider<?> component = (INgServiceProvider<?>) IGuiceContext.get(clazz);
                     String typeScript =
@@ -307,22 +298,13 @@ public class AngularModuleProcessor {
      */
     public void processNgDataTypeFiles(
             File currentApp, ClassInfo a, ScanResult scan, Class<? extends INgApp<?>> appClass, File srcDirectory) {
+        processNgDataTypeFiles(currentApp, ClassLoading.loadClass(a), scan, appClass, srcDirectory);
+    }
+
+    private void processNgDataTypeFiles(
+            File currentApp, Class<?> a, ScanResult scan, Class<? extends INgApp<?>> appClass, File srcDirectory) {
         try {
-            Set<Class<?>> classes = new HashSet<>();
-            Class<?> aClass = ClassLoading.loadClass(a);
-
-            if (a.isInterface() || a.isAbstract()) {
-                for (ClassInfo subclass :
-                        !a.isInterface() ? scan.getAllSubclasses(aClass) : scan.getAllClassesImplementing(aClass)) {
-                    if (!subclass.isAbstract() && !subclass.isInterface()) {
-                        classes.add(ClassLoading.loadClass(subclass));
-                    }
-                }
-            } else {
-                classes.add(aClass);
-            }
-
-            for (Class<?> clazz : classes) {
+            for (Class<?> clazz : CompilerDiscovery.concrete(scan, a)) {
                 if (INgDataType.class.isAssignableFrom(clazz)) {
                     INgDataType<?> component = (INgDataType<?>)
                             (clazz.isRecord() ? RecordDataTypeFactory.create(clazz) : IGuiceContext.get(clazz));
@@ -350,22 +332,13 @@ public class AngularModuleProcessor {
      */
     public void processNgProviderFiles(
             File currentApp, ClassInfo a, ScanResult scan, Class<? extends INgApp<?>> appClass, File srcDirectory) {
+        processNgProviderFiles(currentApp, ClassLoading.loadClass(a), scan, appClass, srcDirectory);
+    }
+
+    private void processNgProviderFiles(
+            File currentApp, Class<?> a, ScanResult scan, Class<? extends INgApp<?>> appClass, File srcDirectory) {
         try {
-            Set<Class<?>> classes = new HashSet<>();
-            Class<?> aClass = ClassLoading.loadClass(a);
-
-            if (a.isInterface() || a.isAbstract()) {
-                for (ClassInfo subclass :
-                        !a.isInterface() ? scan.getAllSubclasses(aClass) : scan.getAllClassesImplementing(aClass)) {
-                    if (!subclass.isAbstract() && !subclass.isInterface()) {
-                        classes.add(ClassLoading.loadClass(subclass));
-                    }
-                }
-            } else {
-                classes.add(aClass);
-            }
-
-            for (Class<?> clazz : classes) {
+            for (Class<?> clazz : CompilerDiscovery.concrete(scan, a)) {
                 if (INgProvider.class.isAssignableFrom(clazz)) {
                     if (clazz == com.jwebmp.core.base.angular.client.services.TranslationService.class
                             && com.jwebmp.core.base.angular.services.compiler.setup.AngularTranslationConfiguration
@@ -398,22 +371,13 @@ public class AngularModuleProcessor {
      */
     public void processNgDataServiceFiles(
             File currentApp, ClassInfo a, ScanResult scan, Class<? extends INgApp<?>> appClass, File srcDirectory) {
+        processNgDataServiceFiles(currentApp, ClassLoading.loadClass(a), scan, appClass, srcDirectory);
+    }
+
+    private void processNgDataServiceFiles(
+            File currentApp, Class<?> a, ScanResult scan, Class<? extends INgApp<?>> appClass, File srcDirectory) {
         try {
-            Set<Class<?>> classes = new HashSet<>();
-            Class<?> aClass = ClassLoading.loadClass(a);
-
-            if (a.isInterface() || a.isAbstract()) {
-                for (ClassInfo subclass :
-                        !a.isInterface() ? scan.getAllSubclasses(aClass) : scan.getAllClassesImplementing(aClass)) {
-                    if (!subclass.isAbstract() && !subclass.isInterface()) {
-                        classes.add(ClassLoading.loadClass(subclass));
-                    }
-                }
-            } else {
-                classes.add(aClass);
-            }
-
-            for (Class<?> clazz : classes) {
+            for (Class<?> clazz : CompilerDiscovery.concrete(scan, a)) {
                 if (INgDataService.class.isAssignableFrom(clazz)) {
                     INgDataService<?> component = (INgDataService<?>) IGuiceContext.get(clazz);
                     String typeScript = codeGenerator.renderServiceTS(component).toString();
@@ -439,22 +403,13 @@ public class AngularModuleProcessor {
      */
     public void processNgDirectiveFiles(
             File currentApp, ClassInfo a, ScanResult scan, Class<? extends INgApp<?>> appClass, File srcDirectory) {
-        try {
-            Set<Class<?>> classes = new HashSet<>();
-            if (a.isInterface() || a.isAbstract()) {
-                for (ClassInfo subclass : !a.isInterface()
-                        ? scan.getAllSubclasses(ClassLoading.loadClass(a))
-                        : scan.getAllClassesImplementing(ClassLoading.loadClass(a))) {
-                    if (!subclass.isAbstract() && !subclass.isInterface()) {
-                        classes.add(ClassLoading.loadClass(subclass));
-                    }
-                }
-            } else {
-                Class<?> aClass = ClassLoading.loadClass(a);
-                classes.add(aClass);
-            }
+        processNgDirectiveFiles(currentApp, ClassLoading.loadClass(a), scan, appClass, srcDirectory);
+    }
 
-            for (Class<?> aClass : classes) {
+    private void processNgDirectiveFiles(
+            File currentApp, Class<?> a, ScanResult scan, Class<? extends INgApp<?>> appClass, File srcDirectory) {
+        try {
+            for (Class<?> aClass : CompilerDiscovery.concrete(scan, a)) {
                 if (INgDirective.class.isAssignableFrom(aClass)) {
                     INgDirective<?> component = (INgDirective<?>) IGuiceContext.get(aClass);
                     File file = fileManager.getComponentFilePath(component);
@@ -478,7 +433,7 @@ public class AngularModuleProcessor {
      */
     public void processDirectives(
             File currentApp, ScanResult scan, Class<? extends INgApp<?>> appClass, File srcDirectory) {
-        scan.getClassesWithAnnotation(NgDirective.class).stream().forEach(a -> {
+        CompilerDiscovery.annotated(scan, NgDirective.class).stream().forEach(a -> {
             LogManager.getLogger("TypescriptCompiler").trace("Rendering NgDirective [{}]", a.getSimpleName());
             processNgDirectiveFiles(currentApp, a, scan, appClass, srcDirectory);
         });
@@ -494,7 +449,7 @@ public class AngularModuleProcessor {
      */
     public void processDataServices(
             File currentApp, ScanResult scan, Class<? extends INgApp<?>> appClass, File srcDirectory) {
-        scan.getClassesWithAnnotation(NgDataService.class).stream().forEach(a -> {
+        CompilerDiscovery.annotated(scan, NgDataService.class).stream().forEach(a -> {
             LogManager.getLogger("TypescriptCompiler").trace("Rendering NgDataService [{}]", a.getSimpleName());
             processNgDataServiceFiles(currentApp, a, scan, appClass, srcDirectory);
         });
@@ -510,7 +465,7 @@ public class AngularModuleProcessor {
      */
     public void processProviders(
             File currentApp, ScanResult scan, Class<? extends INgApp<?>> appClass, File srcDirectory) {
-        scan.getClassesWithAnnotation(NgProvider.class).stream().forEach(a -> {
+        CompilerDiscovery.annotated(scan, NgProvider.class).stream().forEach(a -> {
             LogManager.getLogger("TypescriptCompiler").trace("Rendering NgProvider [{}]", a.getSimpleName());
             processNgProviderFiles(currentApp, a, scan, appClass, srcDirectory);
         });
@@ -526,7 +481,7 @@ public class AngularModuleProcessor {
      */
     public void processDataTypes(
             File currentApp, ScanResult scan, Class<? extends INgApp<?>> appClass, File srcDirectory) {
-        scan.getClassesWithAnnotation(NgDataType.class).stream().forEach(a -> {
+        CompilerDiscovery.annotated(scan, NgDataType.class).stream().forEach(a -> {
             LogManager.getLogger("TypescriptCompiler").trace("Rendering NgDataType [{}]", a.getSimpleName());
             processNgDataTypeFiles(currentApp, a, scan, appClass, srcDirectory);
         });
@@ -542,7 +497,7 @@ public class AngularModuleProcessor {
      */
     public void processServiceProviders(
             File currentApp, ScanResult scan, Class<? extends INgApp<?>> appClass, File srcDirectory) {
-        scan.getClassesWithAnnotation(NgServiceProvider.class).stream().forEach(a -> {
+        CompilerDiscovery.annotated(scan, NgServiceProvider.class).stream().forEach(a -> {
             LogManager.getLogger("TypescriptCompiler").trace("Rendering NgServiceProvider [{}]", a.getSimpleName());
             processNgServiceProviderFiles(currentApp, a, scan, appClass, srcDirectory);
         });
@@ -559,22 +514,13 @@ public class AngularModuleProcessor {
      */
     public void processNgRestClientFiles(
             File currentApp, ClassInfo a, ScanResult scan, Class<? extends INgApp<?>> appClass, File srcDirectory) {
+        processNgRestClientFiles(currentApp, ClassLoading.loadClass(a), scan, appClass, srcDirectory);
+    }
+
+    private void processNgRestClientFiles(
+            File currentApp, Class<?> a, ScanResult scan, Class<? extends INgApp<?>> appClass, File srcDirectory) {
         try {
-            Set<Class<?>> classes = new HashSet<>();
-            Class<?> aClass = ClassLoading.loadClass(a);
-
-            if (a.isInterface() || a.isAbstract()) {
-                for (ClassInfo subclass :
-                        !a.isInterface() ? scan.getAllSubclasses(aClass) : scan.getAllClassesImplementing(aClass)) {
-                    if (!subclass.isAbstract() && !subclass.isInterface()) {
-                        classes.add(ClassLoading.loadClass(subclass));
-                    }
-                }
-            } else {
-                classes.add(aClass);
-            }
-
-            for (Class<?> clazz : classes) {
+            for (Class<?> clazz : CompilerDiscovery.concrete(scan, a)) {
                 if (INgRestClient.class.isAssignableFrom(clazz)) {
                     INgRestClient<?> component = (INgRestClient<?>) IGuiceContext.get(clazz);
                     String typeScript =
@@ -600,7 +546,7 @@ public class AngularModuleProcessor {
      */
     public void processRestClients(
             File currentApp, ScanResult scan, Class<? extends INgApp<?>> appClass, File srcDirectory) {
-        scan.getClassesWithAnnotation(NgRestClient.class).stream().forEach(a -> {
+        CompilerDiscovery.annotated(scan, NgRestClient.class).stream().forEach(a -> {
             LogManager.getLogger("TypescriptCompiler").trace("Rendering NgRestClient [{}]", a.getSimpleName());
             processNgRestClientFiles(currentApp, a, scan, appClass, srcDirectory);
         });

@@ -224,6 +224,8 @@ public class AngularRoutingModule implements INgModule<AngularRoutingModule> {
             definedRoutesList.add(dr);
             routes.add(dr);
         });
+        // HTTP route registration runs outside the compiler and needs no TypeScript imports.
+        if (IComponent.getCurrentAppFile().get() == null) return;
         // Iterate over a snapshot to avoid ConcurrentModificationException in multi-threaded contexts
         for (DefinedRoute<?> definedRoute : new ArrayList<>(definedRoutesList)) {
             if (definedRoute.getComponent() != null) {
