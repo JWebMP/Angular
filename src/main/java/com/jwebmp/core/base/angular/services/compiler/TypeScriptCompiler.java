@@ -1,5 +1,6 @@
 package com.jwebmp.core.base.angular.services.compiler;
 
+import com.jwebmp.core.base.angular.services.compiler.setup.AngularApplicationToolchain;
 import com.guicedee.client.utils.ClassLoading;
 import com.guicedee.client.utils.Discovery;
 
@@ -142,8 +143,7 @@ public class TypeScriptCompiler {
         StringBuilder sb = new StringBuilder();
         Class<? extends INgApp<?>> appClass = (Class<? extends INgApp<?>>) app.getClass();
         File appFile = AppUtils.getAppPath(appClass);
-        com.jwebmp.core.base.angular.services.compiler.setup.AngularApplicationToolchain.preflight(
-                appClass, appFile.toPath());
+        AngularApplicationToolchain.preflight(appClass, appFile);
         currentAppFile.set(appFile);
         IComponent.app.set(app);
         ScanResult scan = Discovery.scanResult();
@@ -167,8 +167,7 @@ public class TypeScriptCompiler {
             // Render Angular application files
             renderAngularApplicationFiles(appClass);
 
-            com.jwebmp.core.base.angular.services.compiler.setup.AngularApplicationToolchain.record(
-                    appClass, appFile.toPath());
+            AngularApplicationToolchain.record(appClass, appFile);
             log.debug("Angular App Ready");
         } catch (IOException e) {
             log.error("Error compiling Angular application", e);

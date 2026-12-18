@@ -36,6 +36,14 @@ public final class AngularApplicationToolchain {
 
     private AngularApplicationToolchain() {}
 
+    public static void preflight(Class<?> type, java.io.File directory) throws IOException {
+        if (enabled(type)) preflight(type, directory.toPath());
+    }
+
+    public static void record(Class<?> type, java.io.File directory) throws IOException {
+        if (enabled(type)) record(type, directory.toPath());
+    }
+
     public static boolean enabled(Class<?> type) {
         NgApp config = type.getAnnotation(NgApp.class);
         return config != null && config.applicationOnly();

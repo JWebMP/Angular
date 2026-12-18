@@ -429,10 +429,12 @@ public class AngularAppSetup {
                 Objects.requireNonNull(ResourceLocator.class.getResourceAsStream("tsconfig.app.json")), UTF_8);
         FileUtils.writeStringToFile(tsconfigAppFile, tsconfigAppTemplate, UTF_8);
 
-        var specConfig = AppUtils.getAppPath(appClass).toPath().resolve("tsconfig.spec.json");
-        if (!AngularApplicationToolchain.enabled(appClass) && Files.notExists(specConfig)) {
+        var specConfig = new File(AppUtils.getAppPath(appClass), "tsconfig.spec.json");
+        if (!AngularApplicationToolchain.enabled(appClass) && !specConfig.exists()) {
             try (var template = Objects.requireNonNull(ResourceLocator.class.getResourceAsStream("tsconfig.spec.json"))) {
-                Files.copy(template, specConfig);
+                try (var output = new java.io.FileOutputStream(specConfig)) {
+                    output.write(template.readAllBytes());
+                }
             }
         }
 

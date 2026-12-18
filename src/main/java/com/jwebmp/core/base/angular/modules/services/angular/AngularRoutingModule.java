@@ -3,11 +3,10 @@ package com.jwebmp.core.base.angular.modules.services.angular;
 import com.guicedee.client.utils.ClassLoading;
 import com.guicedee.client.utils.Discovery;
 
-import tools.jackson.core.JsonGenerator;
 import tools.jackson.core.JacksonException;
-import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.core.JsonGenerator;
+import java.io.StringWriter;
 import tools.jackson.databind.ObjectMapper;
-import tools.jackson.databind.SerializationFeature;
 import com.google.common.base.Strings;
 import com.google.inject.Singleton;
 import com.guicedee.client.IGuiceContext;
@@ -348,20 +347,38 @@ public class AngularRoutingModule implements INgModule<AngularRoutingModule> {
 
     @Override
     public String renderBeforeClass() {
-        // render the const class
-        ObjectMapper om = IGuiceContext.get(DefaultObjectMapper);
-        try {
-            if (definedRoutesList == null) {
-                buildRoutes();
-            }
-            resolveLazyImports(definedRoutesList);
-            String routesOutput = om.writerWithDefaultPrettyPrinter().writeValueAsString(definedRoutesList);
-            routesOutput = "export const routes: Routes = " + routesOutput + ";\n";
-            return routesOutput;
-        } catch (JacksonException e) {
-            e.printStackTrace();
+        if (definedRoutesList == null) buildRoutes();
+        resolveLazyImports(definedRoutesList);
+        return renderRoutes(IGuiceContext.get(DefaultObjectMapper), definedRoutesList);
+    }
+
+    static String renderRoutes(ObjectMapper mapper, List<DefinedRoute<?>> routes) {
+        var text = new StringWriter();
+        try (var json = mapper.writerWithDefaultPrettyPrinter().createGenerator(text)) {
+            writeRoutes(json, routes);
         }
-        return "";
+        return "export const routes: Routes = " + text + ";\n";
+    }
+
+    // Route components are TypeScript expressions. Write only those expressions raw and
+    // let Jackson escape the data without reflective discovery of DefinedRoute members.
+    private static void writeRoutes(JsonGenerator json, List<DefinedRoute<?>> routes) {
+        json.writeStartArray();
+        for (var route : routes) {
+            json.writeStartObject();
+            if (route.getComponentName() != null) json.writeName("component").writeRawValue(route.getComponentName());
+            if (route.getLoadComponent() != null) json.writeName("loadComponent").writeRawValue(route.getLoadComponent());
+            if (route.getPath() != null) json.writeStringProperty("path", route.getPath());
+            if (route.getRedirectTo() != null) json.writeStringProperty("redirectTo", route.getRedirectTo());
+            if (route.getPathMatch() != null) json.writeStringProperty("pathMatch", route.getPathMatch());
+            if (route.getOutlet() != null) json.writeStringProperty("outlet", route.getOutlet());
+            if (!route.getChildren().isEmpty()) {
+                json.writeName("children");
+                writeRoutes(json, route.getChildren());
+            }
+            json.writeEndObject();
+        }
+        json.writeEndArray();
     }
 
     public static <T extends IComponentHTMLAttributeBase<?, ?>> T applyRoute(
